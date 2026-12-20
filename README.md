@@ -26,7 +26,7 @@ You do these steps yourself, because they need your accounts. Never send your pa
 2. **Build > Authentication > Get started > Email/Password > Enable.**
 3. **Authentication > Users > Add user.** Use your own email and a strong password. This is your dashboard login. Copy the **User UID** of this user.
 4. **Build > Firestore Database > Create database**. Choose a location near you and **production mode**.
-5. Open `firestore.rules` in this project. Replace `PASTE_YOUR_ADMIN_UID` with your UID. Then copy the whole file into **Firestore > Rules** and click **Publish**.
+5. Open `firestore.rules` in this project. In the first project the admin UID is already filled in; for a new Firebase project replace it with your own UID. Then copy the whole file into **Firestore > Rules** and click **Publish**.
 6. **Project settings > Your apps > Web (`</>`)**. Register an app and copy the config values into your `.env` file (see `.env.example`). These values are not secret.
 7. **Authentication > Settings > Authorized domains**: add your Render address when you have it.
 

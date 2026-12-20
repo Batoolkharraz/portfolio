@@ -1,12 +1,12 @@
 rules_version = '2';
 // Firestore security rules for the portfolio.
-// BEFORE PUBLISHING: replace PASTE_YOUR_ADMIN_UID with your own user id.
-// You find it in Firebase console > Authentication > Users > "User UID".
+// The admin is the user whose UID is written in isAdmin() below
+// (Firebase console > Authentication > Users > "User UID").
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      return request.auth != null && request.auth.uid == 'PASTE_YOUR_ADMIN_UID';
+      return request.auth != null && request.auth.uid == 'Be8AetJfThU91mzwvGsr16CSd5T2';
     }
     // a text field that is small enough
     function short(v) { return v is string && v.size() <= 500; }
