@@ -13,11 +13,16 @@ export default function Portraits() {
   const { data } = useData((st) => st.artworks.list(), []);
   const shown = (data || []).filter((a) => a.visible !== false);
   const examples = (shown.some(isExample) ? shown.filter(isExample) : shown).slice(0, 4);
-  const [f, setF] = useState({ name: '', whatsapp: '', city: '', deadline: '', desc: '', print: false, pkg: 'half', people: 1 });
+  const [f, setF] = useState({ name: '', whatsapp: '', city: '', deadline: '', desc: '', print: false, pkg: 'half', people: 1, bg: false });
   const [imgs, setImgs] = useState([]); const [err, setErr] = useState({});
   const [st, submit] = useSubmitRequest('portrait');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  const est = P[f.pkg] + (f.people - 1) * P.person;
+  // final price = package + extra people + painted background (the full body package already has a painted background)
+  const extra = Math.max(0, f.people - 1); const bgIncluded = f.pkg === 'full'; const bgOn = bgIncluded || f.bg;
+  const rows = [[`${t('الباقة')}: ${t(PK.find((x) => x[0] === f.pkg)[1])}`, P[f.pkg]]];
+  if (extra) rows.push([`${t('أشخاص إضافيون')} × ${extra}`, extra * P.person]);
+  if (f.bg && !bgIncluded) rows.push([t('خلفية مرسومة'), P.background]);
+  const est = rows.reduce((a, r) => a + r[1], 0);
   const go = (e) => {
     e.preventDefault(); const er = {};
     if (!f.name.trim()) er.name = t('اكتبي اسمك');
@@ -25,7 +30,7 @@ export default function Portraits() {
     if (!imgs.length) er.imgs = t('أضيفي صورة واحدة على الأقل');
     setErr(er); if (Object.keys(er).length) return;
     submit({ customer: { name: f.name.trim(), whatsapp: f.whatsapp.trim(), city: f.city.trim() }, images: imgs, estimate: est,
-      data: { package: f.pkg, people: f.people, wantPrint: f.print, deadline: f.deadline, description: f.desc } });
+      data: { package: f.pkg, people: f.people, background: bgOn ? (bgIncluded ? 'painted (included)' : 'painted') : '', wantPrint: f.print, deadline: f.deadline, description: f.desc } });
   };
   return (
     <main className="wrap">
@@ -63,11 +68,21 @@ export default function Portraits() {
           </div>
         </form>
         <aside className="paper card stack" style={{ position: 'sticky', top: 12, background: 'linear-gradient(#FFF1C9,#FFE189)' }}>
-          <h3 style={{ fontSize: 26 }}>{t('السعر التقديري')}</h3>
-          <Field label={t('الباقة')}><select className="in" value={f.pkg} onChange={set('pkg')}>{PK.map(([k, h]) => <option key={k} value={k}>{t(h)}</option>)}</select></Field>
-          <div className="row" style={{ justifyContent: 'space-between' }}><b>{t('عدد الأشخاص')}</b><div className="step"><button type="button" aria-label={t('أقل')} onClick={() => setF({ ...f, people: Math.max(1, f.people - 1) })}>−</button><b>{f.people}</b><button type="button" aria-label={t('أكثر')} onClick={() => setF({ ...f, people: Math.min(10, f.people + 1) })}>+</button></div></div>
-          <div className="row" style={{ justifyContent: 'space-between' }}><span style={{ fontWeight: 800 }}>{t('المجموع التقريبي')}</span><span className="price">{money(est)}</span></div>
-          <div className="small" style={{ fontWeight: 700 }}>{t('السعر النهائي أؤكده لكِ بعد رؤية الصور. أسعار تجريبية قابلة للتعديل.')}</div>
+          <h3 style={{ fontSize: 26 }}>{t('احسبي سعر بورتريهك')}</h3>
+          <Field label={t('الباقة')}><select className="in" value={f.pkg} onChange={set('pkg')}>{PK.map(([k, h]) => <option key={k} value={k}>{t(h)} · {money(P[k])}</option>)}</select></Field>
+          <div className="stack" style={{ gap: 6 }}>
+            <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><b>{t('عدد الأشخاص')}</b>
+              <div className="step"><button type="button" aria-label={t('أقل')} onClick={() => setF({ ...f, people: Math.max(1, f.people - 1) })}>−</button><b aria-live="polite">{f.people}</b><button type="button" aria-label={t('أكثر')} onClick={() => setF({ ...f, people: Math.min(10, f.people + 1) })}>+</button></div></div>
+            <div className="small muted" style={{ fontWeight: 700 }}>{t('كل شخص إضافي')}: +{money(P.person)}</div>
+          </div>
+          <label className="row" style={{ fontWeight: 800, gap: 10, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+            <input type="checkbox" checked={bgOn} disabled={bgIncluded} onChange={(e) => setF({ ...f, bg: e.target.checked })} style={{ width: 22, height: 22, marginTop: 2 }} />
+            <span>{t('أضيفي خلفية مرسومة')} {bgIncluded ? <span className="pill green">{t('مشمولة في هذه الباقة')}</span> : <span className="muted">(+{money(P.background)})</span>}</span></label>
+          <div className="stack" style={{ gap: 4, borderTop: '2px dashed rgba(38,50,79,.35)', paddingTop: 10 }}>
+            {rows.map(([l, v]) => <div key={l} className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', fontWeight: 700 }}><span>{l}</span><span>{money(v)}</span></div>)}
+            <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', marginTop: 6 }}><span style={{ fontWeight: 800, fontSize: 18 }}>{t('السعر النهائي')}</span><span className="price" aria-live="polite">{money(est)}</span></div>
+          </div>
+          <div className="small" style={{ fontWeight: 700 }}>{t('أؤكد لكِ السعر على واتساب بعد رؤية الصور، قبل أن أبدأ الرسم.')}</div>
         </aside>
       </section>
     </main>
