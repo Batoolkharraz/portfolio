@@ -41,18 +41,20 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)
 .langbtn{display:flex;align-items:center;justify-content:center;min-width:50px;height:44px;padding:0 8px;border-radius:12px;border:2px solid rgba(38,50,79,.8);background:#FFFDF6;font-weight:800;text-decoration:none;cursor:pointer}
 .menubtn{display:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:12px;border:2px solid rgba(38,50,79,.8);background:#FFFDF6;cursor:pointer;padding:0}
 .drawer{display:none}
-@media (max-width:1260px){
+@media (max-width:1110px){
   .nav{display:none}.menubtn{display:flex}
   .drawer.open{display:flex;flex-direction:column;gap:6px;padding:12px;margin-top:10px;border-radius:20px}
   .drawer a{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid transparent}
   .drawer a.on{background:linear-gradient(#FFE189,#F6C453);border-color:rgba(38,50,79,.8)}
 }
-@media (max-width:1320px){
+@media (max-width:1190px){
   html[lang=en] .nav{display:none}html[lang=en] .menubtn{display:flex}
   html[lang=en] .drawer.open{display:flex;flex-direction:column;gap:6px;padding:12px;margin-top:10px;border-radius:20px}
   html[lang=en] .drawer a{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:800;border:2px solid transparent}
   html[lang=en] .drawer a.on{background:linear-gradient(#FFE189,#F6C453);border-color:rgba(38,50,79,.8)}
 }
+@media (max-width:1110px){.hdr-end{width:100%}.menubtn{order:-1;margin-inline-end:auto}}
+@media (max-width:1190px){html[lang=en] .hdr-end{width:100%}html[lang=en] .menubtn{order:-1;margin-inline-end:auto}}
 @media (max-width:520px){.hdr{margin-top:12px;padding:0 12px}.hdr-in{padding:8px 12px;min-height:64px;border-radius:18px}.logo b{font-size:26px}.cartbtn span.lbl{display:none}.cartbtn{padding:0 12px}}
 /* footer */
 .ftr{margin:56px auto 0;max-width:1320px;padding:0 20px}
@@ -93,6 +95,7 @@ button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)
 .icobox{display:inline-flex;width:44px;height:44px;border-radius:12px;border:2px solid rgba(38,50,79,.8);align-items:center;justify-content:center;background:var(--yellow2);flex:none}
 .lift2{transition:transform .15s}.lift2:hover{transform:translateY(-4px)}
 .ph{display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed rgba(38,50,79,.6);border-radius:16px;background:linear-gradient(#FFD0DC,#F6A9BF);font-weight:800;padding:12px;min-height:140px}
+.zoomimg{overflow:hidden;border-radius:14px;cursor:zoom-in;-webkit-tap-highlight-color:transparent}.zoomimg.on{cursor:zoom-out}.zoomimg img{transition:transform .18s ease-out;will-change:transform}.zoomimg.on img{transition:transform .06s linear}.hint-touch{display:block}.hint-hover{display:none}@media (hover:hover) and (pointer:fine){.hint-touch{display:none}.hint-hover{display:block}}@media (prefers-reduced-motion:reduce){.zoomimg img,.zoomimg.on img{transition:none}}
 .art-img{display:block;width:100%;border-radius:14px;border:2px solid rgba(38,50,79,.8);object-fit:cover;background:#fff}
 /* forms */
 .field{display:flex;flex-direction:column;gap:5px;font-weight:800}

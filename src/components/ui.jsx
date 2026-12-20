@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLang, useGo } from '../i18n.jsx';
 import { Squiggle } from './Icon.jsx';
 import Icon from './Icon.jsx';
@@ -90,6 +90,27 @@ export function PhoneField({ label, cc, onCc, value, onChange, error, allowEmail
         <input className="in" dir="ltr" inputMode={isMail ? 'email' : 'tel'} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete={isMail ? 'email' : 'tel-national'} />
       </div>
       {error && <span className="err" role="alert">{error}</span>}
+    </div>
+  );
+}
+// Picture that zooms in under the mouse (desktop) or on tap (phone). Press Enter to zoom with the keyboard.
+export function ZoomImage({ src, alt, maxHeight = 620 }) {
+  const { t } = useLang(); const [z, setZ] = useState(null); // { x, y } in percent while zoomed
+  // zoom as far as the picture is sharp: its real size divided by its size on the screen (between 2x and 3.5x)
+  const ref = useRef(null); const [scale, setScale] = useState(2);
+  const measure = () => { const i = ref.current; if (i && i.naturalWidth && i.clientWidth) setScale(Math.max(2, Math.min(3.5, i.naturalWidth / i.clientWidth))); };
+  useEffect(measure, [src]);
+  const at = (e) => { const r = e.currentTarget.getBoundingClientRect(); return { x: Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)), y: Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)) }; };
+  const onMove = (e) => { if (e.pointerType === 'mouse') setZ(at(e)); };
+  return (
+    <div>
+      <div className={'zoomimg' + (z ? ' on' : '')} role="button" tabIndex={0} aria-pressed={!!z} aria-label={t('تكبير الرسمة')}
+        onPointerEnter={onMove} onPointerMove={onMove} onPointerLeave={(e) => e.pointerType === 'mouse' && setZ(null)} onClick={(e) => { if (e.nativeEvent.pointerType !== 'mouse') setZ((cur) => (cur ? null : at(e))); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZ((cur) => (cur ? null : { x: 50, y: 50 })); } else if (e.key === 'Escape') setZ(null); }} onBlur={() => setZ(null)}>
+        <img ref={ref} onLoad={measure} className="art-img" src={src} alt={alt} draggable="false" style={{ maxHeight, objectFit: 'contain', background: '#fff', transform: z ? `scale(${scale})` : 'none', transformOrigin: z ? `${z.x}% ${z.y}%` : '50% 50%' }} />
+      </div>
+      <div className="small muted hint-hover" style={{ fontWeight: 700, marginTop: 8, textAlign: 'center' }}>{t('مرّري الماوس على الرسمة لتكبيرها')}</div>
+      <div className="small muted hint-touch" style={{ fontWeight: 700, marginTop: 8, textAlign: 'center' }}>{t('اضغطي على الرسمة لتكبيرها')}</div>
     </div>
   );
 }

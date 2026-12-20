@@ -28,7 +28,6 @@ export function Header() {
   return (
     <header className="hdr">
       <div className="hdr-in paper">
-        <L to="/" className="logo" aria-label={t('الرئيسية')}><span className="tag">{t('فنانة') + ' + IT'}</span></L>
         <nav className="nav" aria-label={t('القائمة الرئيسية')}>
           {NAV.map(([ar, to, ic]) => <Item key={to} to={to} icon={ic} end={to === '/'}>{t(ar)}</Item>)}
         </nav>

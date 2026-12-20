@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useLang, L, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
+import { ZoomImage } from '../components/ui.jsx';
 import { useData, useConfig, useCart, printPrice, sizeArea, customPrice, TEXT_FROM, CUSTOM_MIN, CUSTOM_MAX } from '../hooks.jsx';
 import { img } from '../data/cloudinary.js';
 import { catAr } from '../data/cats.js';
@@ -31,7 +32,7 @@ export default function Print() {
   return (
     <main className="wrap page">
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 30, alignItems: 'start' }}>
-        <div className="paper card"><img className="art-img" src={img(a.image, 1000)} alt={tx(a.title)} style={{ maxHeight: 620, objectFit: 'contain', background: '#fff' }} /></div>
+        <div className="paper card"><ZoomImage src={img(a.image, 1200)} alt={tx(a.title)} /></div>
         <div className="stack">
           <nav aria-label="breadcrumb" className="small" style={{ fontWeight: 700 }}><L to="/shop">{t('المطبوعات')}</L> / <span>{t(catAr(a))}</span></nav>
           <h1 className="h1" style={{ fontSize: 'clamp(34px,5vw,52px)' }}>{tx(a.title)}</h1>
