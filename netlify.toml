@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # These VITE_ values are public by design (they end up in the browser). Stop Netlify's secret scanner from failing the build on them.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_FIREBASE_API_KEY,VITE_FIREBASE_AUTH_DOMAIN,VITE_FIREBASE_PROJECT_ID,VITE_FIREBASE_APP_ID,VITE_FIREBASE_SENDER_ID,VITE_CLOUDINARY_CLOUD,VITE_CLOUDINARY_PRESET_ADMIN,VITE_CLOUDINARY_PRESET_CUSTOMER"
 
 # Single-page app: every address opens index.html (so /en/shop and /admin work on reload).
 [[redirects]]
