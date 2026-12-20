@@ -153,3 +153,13 @@ textarea.in{min-height:100px;resize:vertical}
 .home-ftr .ftr{margin-top:0}
 .cartbtn,.cartbtn .lbl,.nav a,.langbtn{white-space:nowrap}
 .adm-side .pill{color:var(--navy);font-weight:800}
+
+/* About page: big profile card */
+.about-card{width:clamp(300px,34vw,470px);max-width:100%}
+.about-photo{margin:18px 18px 0;padding:0;min-height:260px;overflow:hidden}
+.about-photo img{display:block;width:100%;max-height:460px;object-fit:cover;object-position:50% 20%;border-radius:12px}
+.about-info{padding:14px 22px 22px;display:grid;gap:12px}
+.about-name{font-family:var(--display);font-size:clamp(34px,3.2vw,46px);line-height:1.1}
+.about-sub{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:#3c4a6b}
+.about-card .pill{font-size:15px;padding:6px 14px}
+@media (max-width:700px){.about-card{width:100%}.about-photo img{max-height:380px}}

@@ -23,10 +23,13 @@ export default function About() {
             : <span className="btn yellow" aria-disabled="true" style={{ opacity: .6 }}><Icon n="download" s={18} />{t('حمّلي سيرتي الذاتية')}</span>}
           <L className="btn pink" to="/portraits"><Icon n="brush" s={18} />{t('اطلبي بورتريه')}</L>
           <a className="btn" href="#contact"><Icon n="chat" s={18} />{t('تواصلي معي')}</a></>}
-        art={<div style={{ width: 260 }} className="paper"><div className="ph" style={{ margin: 14, minHeight: 230 }}>{settings.photo ? <img src={settings.photo} alt="" style={{ width: '100%', borderRadius: 12 }} /> : t('صورتك هنا')}</div>
-          <div style={{ padding: '0 16px 14px' }}><div style={{ fontFamily: 'var(--display)', fontSize: 28 }}>{tx(settings.displayName)}</div>
-            <div className="row" style={{ gap: 6 }}><span className="pill pink">{t('مطوّرة Full Stack')}</span><span className="pill yellow">{t('رسّامة بورتريه')}</span></div></div></div>} />
-      <div className="row" style={{ gap: 8, marginTop: 14 }}>{['مطوّرة Full Stack', 'رسّامة بورتريه', 'مصمّمة جرافيك', 'ألعاب'].map((x, i) => <span key={x} className={'pill ' + ['pink', 'yellow', 'green', 'sky'][i]}>{t(x)}</span>)}</div>
+        art={<div className="paper about-card">
+          <div className="ph about-photo">{settings.photo ? <img src={settings.photo} alt="" /> : t('صورتك هنا')}</div>
+          <div className="about-info">
+            <div className="about-name">{tx(settings.displayName)}</div>
+            <div className="about-sub"><Icon n="code" s={20} />{t('مهندسة حاسوب')}<span aria-hidden="true">·</span>{t('نابلس')}</div>
+            <div className="row" style={{ gap: 8 }}><span className="pill pink">{t('مطوّرة Full Stack')}</span><span className="pill yellow">{t('رسّامة بورتريه')}</span><span className="pill green">{t('مصمّمة جرافيك')}</span><span className="pill sky">{t('ألعاب')}</span></div>
+          </div></div>} />
 
       <section className="sec"><h2 className="h2">{t('ماذا أفعل')}</h2>
         <div className="grid g3" style={{ marginTop: 16 }}>
