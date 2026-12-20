@@ -64,12 +64,15 @@ export const fb = {
     login: (e, p) => signInWithEmailAndPassword(auth, e, p).then(() => {}), logout: () => signOut(auth),
     onChange: (f) => onAuthStateChanged(auth, (u) => f(u ? { email: u.email } : null)),
   },
-  // one-time seed from the admin Content page
+  // Adds the default drawings, stories, games and prices that are missing. It never overwrites anything you already have or edited.
   async seedDefaults() {
-    for (const [i, a] of ARTWORKS.entries()) await setDoc(doc(db, 'artworks', a.id), clean({ order: i + 1, createdAt: Date.now(), ...a }));
-    for (const [i, s] of STORIES.entries()) await setDoc(doc(db, 'stories', s.id), clean({ order: i + 1, ...s }));
-    for (const [i, g] of GAMES.entries()) await setDoc(doc(db, 'games', g.id), clean({ order: i + 1, ...g }));
-    for (const [i, w] of WORKS.entries()) await setDoc(doc(db, 'works', w.id), clean({ order: i + 1, ...w }));
-    await setDoc(doc(db, 'config', 'prices'), clean(PRICES)); await setDoc(doc(db, 'config', 'settings'), clean(SETTINGS)); notify();
+    const addIfMissing = async (name, id, data) => { const r = doc(db, name, id); if (!(await getDoc(r)).exists()) { await setDoc(r, clean(data)); return 1; } return 0; };
+    let added = 0;
+    for (const [i, a] of ARTWORKS.entries()) added += await addIfMissing('artworks', a.id, { order: i + 1, createdAt: Date.now(), ...a });
+    for (const [i, x] of STORIES.entries()) added += await addIfMissing('stories', x.id, { order: i + 1, ...x });
+    for (const [i, g] of GAMES.entries()) added += await addIfMissing('games', g.id, { order: i + 1, ...g });
+    for (const [i, w] of WORKS.entries()) added += await addIfMissing('works', w.id, { order: i + 1, ...w });
+    added += await addIfMissing('config', 'prices', PRICES); added += await addIfMissing('config', 'settings', SETTINGS);
+    notify(); return added;
   },
 };

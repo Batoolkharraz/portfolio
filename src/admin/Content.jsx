@@ -46,7 +46,7 @@ function ListEditor({ coll, title, fields, blank, addLabel }) {
 
 export default function Content() {
   const { T } = useLang(); const [msg, setMsg] = useState('');
-  const seed = async () => { setMsg('…'); try { const st = await getStore(); if (isDemo) await st.resetDemo(); else await st.seedDefaults(); setMsg(T('تمت إعادة الإعدادات الافتراضية.', 'Default content restored.')); } catch (e) { console.error(e); setMsg(T('تعذّرت العملية. تأكدي من تسجيل الدخول.', 'That did not work. Check that you are signed in.')); } };
+  const seed = async () => { setMsg('…'); try { const st = await getStore(); const n = isDemo ? await st.resetDemo() : await st.seedDefaults(); setMsg(isDemo ? T('تمت إعادة الإعدادات الافتراضية.', 'Default content restored.') : T(`تمت إضافة ${n} عنصر ناقص.`, `Added ${n} missing item(s).`)); } catch (e) { console.error(e); setMsg(T('تعذّرت العملية: ', 'That did not work: ') + (e.code || e.message || '')); } };
   return (
     <div className="stack" style={{ gap: 16 }}>
       <PageHead title={T('المحتوى والإعدادات', 'Content and settings')} />
@@ -56,8 +56,8 @@ export default function Content() {
           <div className="grid g2">{[['genre', T('النوع', 'Genre')], ['platform', T('المنصة', 'Platform')], ['engine', T('المحرّك', 'Engine')], ['url', T('رابط اللعبة', 'Game link')]].map(([k, l]) => <Lbl key={k} label={l}><input className="in" dir="ltr" value={ed[k] || ''} placeholder={k === 'url' ? 'https://…' : ''} onChange={(e) => setEd({ ...ed, [k]: e.target.value })} /></Lbl>)}
             <Lbl label={T('لون البطاقة', 'Card colour')}><select className="in" value={ed.theme || 'meadow'} onChange={(e) => setEd({ ...ed, theme: e.target.value })}>{THEMES.map(([k, a, e]) => <option key={k} value={k}>{T(a, e)}</option>)}</select></Lbl></div></>} />
       <ListEditor coll="works" title={T('مشاريع التصميم', 'Design projects')} addLabel={T('مشروع جديد', 'New project')} blank={() => ({ title: { ar: '', en: '' }, image: '', visible: true })} fields={() => null} />
-      <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('استعادة الإعدادات الافتراضية', 'Restore default content')}</h2>
-        <p className="muted" style={{ margin: 0, fontWeight: 600 }}>{isDemo ? T('يمسح كل تعديلاتك التجريبية في هذا المتصفح ويعيد المحتوى الأصلي.', 'Clears all your demo changes in this browser and brings back the original content.') : T('يعيد كتابة الرسومات والقصص والألعاب والأسعار الافتراضية في قاعدة البيانات. استخدميه مرة واحدة فقط في أول تشغيل، لأنه يستبدل أي تعديل على العناصر الافتراضية.', 'Writes the default drawings, stories, games and prices into the database. Use it once, at first setup, because it overwrites changes to the default items.')}</p>
+      <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('المحتوى الافتراضي', 'Default content')}</h2>
+        <p className="muted" style={{ margin: 0, fontWeight: 600 }}>{isDemo ? T('يمسح كل تعديلاتك التجريبية في هذا المتصفح ويعيد المحتوى الأصلي.', 'Clears all your demo changes in this browser and brings back the original content.') : T('يضيف الرسومات والقصص والألعاب والأسعار الافتراضية الناقصة فقط، ولا يغيّر أي شيء أضفتِه أو عدّلتِه.', 'Adds only the default drawings, stories, games and prices that are missing. It never changes anything you added or edited.')}</p>
         <div className="row"><Confirm onYes={seed} yes={T('نعم، تأكيد', 'Yes, confirm')} label={isDemo ? T('إعادة ضبط التجربة', 'Reset the demo') : T('تحميل المحتوى الافتراضي', 'Load default content')}>{isDemo ? T('إعادة ضبط التجربة', 'Reset the demo') : T('تحميل المحتوى الافتراضي', 'Load default content')}</Confirm><span role="status" style={{ fontWeight: 800 }}>{msg}</span></div></section>
     </div>
   );
