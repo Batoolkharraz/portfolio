@@ -1,0 +1,54 @@
+rules_version = '2';
+// Firestore security rules for the portfolio.
+// BEFORE PUBLISHING: replace PASTE_YOUR_ADMIN_UID with your own user id.
+// You find it in Firebase console > Authentication > Users > "User UID".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_ADMIN_UID';
+    }
+    // a text field that is small enough
+    function short(v) { return v is string && v.size() <= 500; }
+
+    // Public site content: everyone can read, only you can change.
+    match /artworks/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /stories/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /games/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /works/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /config/{id}   { allow read: if true; allow write: if isAdmin(); }
+
+    // Print orders: a customer can only CREATE one. Only you can read or change them.
+    match /orders/{code} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.code == code
+        && request.resource.data.status == 'new'
+        && request.resource.data.paymentStatus == 'unpaid'
+        && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 50
+        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total < 100000
+        && request.resource.data.customer is map
+        && short(request.resource.data.customer.name)
+        && short(request.resource.data.customer.whatsapp);
+    }
+
+    // Special requests (portrait, design, website): same idea.
+    match /requests/{code} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.code == code
+        && request.resource.data.status == 'new'
+        && request.resource.data.type in ['portrait', 'design', 'tech']
+        && request.resource.data.customer is map
+        && short(request.resource.data.customer.name)
+        && (!('images' in request.resource.data) || (request.resource.data.images is list && request.resource.data.images.size() <= 8));
+    }
+
+    // Order tracking: only the status and the date, nothing personal.
+    // A customer can read ONE document if they know its code, but cannot list them.
+    match /orderStatus/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if request.resource.data.code == code && request.resource.data.status == 'new';
+      allow update, delete: if isAdmin();
+    }
+  }
+}
