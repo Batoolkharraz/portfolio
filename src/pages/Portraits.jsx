@@ -59,7 +59,7 @@ export default function Portraits() {
             <Field label={t('وصف وملاحظات')} full><textarea className="in" value={f.desc} onChange={set('desc')} placeholder={t('مثلًا: الملابس، الخلفية، الألوان التي تحبينها')} /></Field>
             <label className="full row" style={{ fontWeight: 700, gap: 10, flexWrap: 'nowrap' }}><input type="checkbox" checked={f.print} onChange={set('print')} style={{ width: 22, height: 22 }} />{t('أريد نسخة مطبوعة أيضًا')}</label>
             <div className="full row"><button className="btn pink" type="submit" disabled={st.busy}><Icon n="check" s={18} />{t('أرسلي الطلب')}</button>{st.error && <span className="err" role="alert">{t('حدث خطأ. جرّبي مرة أخرى.')}</span>}</div>
-            <div className="full small muted" style={{ fontWeight: 700 }}>{t('لا يوجد دفع الآن. سأتواصل معكِ لتأكيد السعر.')}</div>
+            <div className="full small muted" style={{ fontWeight: 700 }}>{t('سأتواصل معكِ لتأكيد السعر. الدفع نقدًا عند الاستلام.')}</div>
           </div>
         </form>
         <aside className="paper card stack" style={{ position: 'sticky', top: 12, background: 'linear-gradient(#FFF1C9,#FFE189)' }}>

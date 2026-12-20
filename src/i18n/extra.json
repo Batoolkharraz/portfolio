@@ -39,5 +39,10 @@
  "التالي": "Next",
  "بوسترات": "Posters",
  "رسومات": "Drawings",
- "مثال في صفحة البورتريه": "Example on the portrait page"
+ "مثال في صفحة البورتريه": "Example on the portrait page",
+ "الدفع نقدًا عند الاستلام.": "Payment is cash on delivery.",
+ "الدفع نقدًا عند الاستلام. بعد إرسال الطلب أتواصل معكِ لتأكيد التفاصيل والتسليم.": "Payment is cash on delivery. After you send the order I'll contact you to confirm the details and delivery.",
+ "سأتواصل معكِ لتأكيد السعر. الدفع نقدًا عند الاستلام.": "I'll contact you to confirm the price. Payment is cash on delivery.",
+ "سلة وطلب، والدفع نقدًا عند الاستلام": "Cart and order, with cash on delivery",
+ "التوصيل يُحدَّد حسب مدينتك. الدفع نقدًا عند الاستلام.": "Delivery is set according to your city. Payment is cash on delivery."
 }

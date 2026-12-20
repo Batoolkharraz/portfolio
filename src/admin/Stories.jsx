@@ -50,7 +50,7 @@ export function StoryEdit() {
   const del = (i) => { setS((x) => ({ ...x, pages: x.pages.filter((_, j) => j !== i) })); setN((c) => Math.max(0, c - 1)); };
   const bulkFill = async (files) => {
     let k = 0; const list = [...files];
-    for (const f of list) { setBulk(T(`جارٍ الرفع ${++k} / ${list.length}`, `Uploading ${k} / ${list.length}`)); try { const url = await uploadImage(f, 'admin'); setS((x) => { const pages = [...x.pages]; const at = pages.findIndex((p) => !p.image); if (at >= 0) pages[at] = { ...pages[at], image: url }; else pages.push({ ...emptyPage(), image: url }); setN(pages.length); return { ...x, pages }; }); } catch (e) { console.error(e); } }
+    for (const f of list) { setBulk(T(`جارٍ الرفع ${++k} / ${list.length}`, `Uploading ${k} / ${list.length}`)); try { const url = await uploadImage(f, 'admin', { max: 1400, budget: 90000 }); setS((x) => { const pages = [...x.pages]; const at = pages.findIndex((p) => !p.image); if (at >= 0) pages[at] = { ...pages[at], image: url }; else pages.push({ ...emptyPage(), image: url }); setN(pages.length); return { ...x, pages }; }); } catch (e) { console.error(e); } }
     setBulk(''); 
   };
   const save = (publish) => run(async () => {

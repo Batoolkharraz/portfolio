@@ -40,7 +40,7 @@ export default function Print() {
             </div>
           </div>
           <div className="row"><button type="button" className="btn pink" onClick={add}><Icon n="cart" s={18} />{t('أضيفي إلى طلبي')}</button><L className="btn" to="/shop">{t('تابعي التصفح')}</L>{added && <L className="btn yellow" to="/order"><Icon n="check" s={18} />{t('طلبي')} ({cart.count})</L>}</div>
-          <div className="row small" style={{ fontWeight: 700, gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon n="truck" s={20} />{t('لا يوجد دفع الآن. بعد إرسال الطلب أتواصل معكِ لتأكيد التفاصيل والتسليم.')}</div>
+          <div className="row small" style={{ fontWeight: 700, gap: 8, flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon n="truck" s={20} />{t('الدفع نقدًا عند الاستلام. بعد إرسال الطلب أتواصل معكِ لتأكيد التفاصيل والتسليم.')}</div>
         </div>
       </div>
       <section className="sec"><h2 className="h2">{t('رسمات أخرى')}</h2>

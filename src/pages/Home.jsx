@@ -42,6 +42,9 @@ export default function Home() {
   const fit = (vh - 6 - headBottom) / (CROP - LIFT);
   const scale = mobile ? Math.min(vw / 390, 1.35) : Math.max(0.42, Math.min(1.2, cw / 1440, fit));
   const lift = mobile ? 0 : LIFT * scale;
+  // wide screens: spread the frames and the desk sideways (k) and grow the things a little (g), so the scene fills the width
+  const k = mobile ? 1 : Math.max(1, Math.min(1.75, (cw / scale / 2 - 40) / 690));
+  const g = 1 + (k - 1) * 0.33;
   const onClick = (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -53,7 +56,7 @@ export default function Home() {
     <main>
       <h1 className="sr">{lang === 'en' ? 'Home: the desk' : 'الصفحة الرئيسية: المكتب'}</h1>
       <div className="room-wrap" style={{ width: '100%', height: baseH * scale - lift, marginTop: -lift }} onClick={onClick}>
-        <div className="room-scale" style={mobile ? { width: baseW, height: baseH, transform: `translateX(-${(baseW * scale) / 2}px) scale(${scale})` } : { left: 0, width: cw / scale, height: baseH, transform: `scale(${scale})` }} dangerouslySetInnerHTML={{ __html: html }} />
+        <div className="room-scale" style={mobile ? { width: baseW, height: baseH, transform: `translateX(-${(baseW * scale) / 2}px) scale(${scale})` } : { left: 0, width: cw / scale, height: baseH, transform: `scale(${scale})`, '--k': k, '--g': g }} dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </main>
   );

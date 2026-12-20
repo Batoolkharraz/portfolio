@@ -66,7 +66,7 @@ export default function Order() {
           ))}
           <div className="row" style={{ justifyContent: 'space-between', fontWeight: 800 }}><span>{t('المجموع')}</span><b style={{ fontSize: 24 }}>{money(cart.total)}</b></div>
           <div className="row" style={{ justifyContent: 'space-between', fontWeight: 700 }}><span>{t('التوصيل')}</span><span>{t('يُحدَّد حسب مدينتك')}</span></div>
-          <div className="ok small"><Icon n="check" s={16} /> {t('لا يوجد دفع الآن. الدفع لاحقًا بعد تأكيد الطلب (الطريقة تحددينها أنتِ).')}</div>
+          <div className="ok small"><Icon n="check" s={16} /> {t('الدفع نقدًا عند الاستلام.')}</div>
         </aside>
       </div>
     </main>

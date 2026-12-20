@@ -57,7 +57,7 @@ export const fmtDate = (ts, lang) => (ts ? new Date(ts).toLocaleString(lang === 
 export function PageHead({ title, children }) { return <div className="row" style={{ justifyContent: 'space-between', marginBottom: 16 }}><h1 style={{ margin: 0 }}>{title}</h1><div className="row">{children}</div></div>; }
 export function useSave() {
   const { T } = useLang(); const [st, setSt] = useState('');
-  const run = async (fn) => { setSt('…'); try { await fn(); setSt(T('تم الحفظ', 'Saved')); setTimeout(() => setSt(''), 2500); } catch (e) { console.error(e); setSt(T('تعذّر الحفظ. تأكدي من تسجيل الدخول.', 'Could not save. Check that you are signed in.')); } };
+  const run = async (fn) => { setSt('…'); try { await fn(); setSt(T('تم الحفظ', 'Saved')); setTimeout(() => setSt(''), 2500); } catch (e) { console.error(e); const big = /exceed|too large|1048576|maximum size|toobig/i.test(String(e?.message || e)); setSt(big ? T('الصور كثيرة أو كبيرة على التخزين المجاني. فعّلي Cloudinary لرفع صور بجودة عالية وبعدد كبير.', 'The pictures are too many or too big for the free database. Turn on Cloudinary for high quality and many pictures.') : T('تعذّر الحفظ. تأكدي من تسجيل الدخول.', 'Could not save. Check that you are signed in.')); } };
   return [st, run];
 }
 export const useStoreData = (fn, deps) => useData(fn, deps);
