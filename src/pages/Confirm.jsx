@@ -1,3 +1,4 @@
+import { waDigits } from '../data/countries.js';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useLang, L } from '../i18n.jsx';
@@ -19,7 +20,7 @@ export function Tracker({ status }) {
 export default function Confirm() {
   const { code } = useParams(); const { t } = useLang(); const { settings } = useConfig();
   const [q, setQ] = useState(code); const [res, setRes] = useState(undefined); const [busy, setBusy] = useState(false);
-  const wa = settings.whatsapp ? `https://wa.me/${String(settings.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(code)}` : null;
+  const wa = waDigits(settings.whatsapp) ? `https://wa.me/${waDigits(settings.whatsapp)}?text=${encodeURIComponent(code)}` : null;
   const look = async (e) => { e.preventDefault(); setBusy(true); try { const st = await getStore(); setRes(await st.trackCode(q)); } catch { setRes(null); } setBusy(false); };
   const copy = () => navigator.clipboard?.writeText(code);
   return (

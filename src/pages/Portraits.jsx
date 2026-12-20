@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
-import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, phone } from '../components/ui.jsx';
+import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, PhoneField } from '../components/ui.jsx';
+import { normalizePhone, DEFAULT_CC } from '../data/countries.js';
 import { useData, useConfig } from '../hooks.jsx';
 import { img } from '../data/cloudinary.js';
 import { isExample } from '../data/cats.js';
@@ -32,7 +33,7 @@ export default function Portraits() {
   const { data } = useData((st) => st.artworks.list(), []);
   const shown = (data || []).filter((a) => a.visible !== false);
   const examples = shown.some(isExample) ? shown.filter(isExample) : shown;
-  const [f, setF] = useState({ name: '', whatsapp: '', city: '', deadline: '', desc: '', print: false, pkg: 'half', people: 1, bg: false });
+  const [f, setF] = useState({ name: '', cc: DEFAULT_CC, whatsapp: '', city: '', deadline: '', desc: '', print: false, pkg: 'half', people: 1, bg: false });
   const [imgs, setImgs] = useState([]); const [err, setErr] = useState({});
   const [st, submit] = useSubmitRequest('portrait');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -45,10 +46,10 @@ export default function Portraits() {
   const go = (e) => {
     e.preventDefault(); const er = {};
     if (!f.name.trim()) er.name = t('اكتبي اسمك');
-    if (!phone(f.whatsapp)) er.whatsapp = t('اكتبي رقم واتساب صحيحًا');
+    if (!normalizePhone(f.cc, f.whatsapp)) er.whatsapp = t('اكتبي رقم واتساب صحيحًا');
     if (!imgs.length) er.imgs = t('أضيفي صورة واحدة على الأقل');
     setErr(er); if (Object.keys(er).length) return;
-    submit({ customer: { name: f.name.trim(), whatsapp: f.whatsapp.trim(), city: f.city.trim() }, images: imgs, estimate: est,
+    submit({ customer: { name: f.name.trim(), whatsapp: normalizePhone(f.cc, f.whatsapp), city: f.city.trim() }, images: imgs, estimate: est,
       data: { package: f.pkg, people: f.people, background: bgOn ? (bgIncluded ? 'painted (included)' : 'painted') : '', wantPrint: f.print, deadline: f.deadline, description: f.desc } });
   };
   return (
@@ -75,7 +76,7 @@ export default function Portraits() {
           <h2 className="h2" style={{ marginBottom: 12 }}>{t('اطلبي بورتريه')}</h2><NoOrders flag="acceptingPortraits" />
           <div className="form">
             <Field label={t('الاسم')} error={err.name}><input className="in" value={f.name} onChange={set('name')} placeholder={t('اسمك')} autoComplete="name" /></Field>
-            <Field label={t('رقم الواتساب')} error={err.whatsapp}><input className="in" dir="ltr" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="05xxxxxxxx" autoComplete="tel" /></Field>
+            <PhoneField label={t('رقم الواتساب')} cc={f.cc} onCc={(v) => setF({ ...f, cc: v })} value={f.whatsapp} onChange={(v) => setF({ ...f, whatsapp: v })} error={err.whatsapp} />
             <Field label={t('المدينة')}><input className="in" value={f.city} onChange={set('city')} placeholder={t('نابلس')} /></Field>
             <Field label={t('موعد التسليم المطلوب')}><input className="in" type="date" value={f.deadline} onChange={set('deadline')} /></Field>
             <ImageDrop label={t('صور المرجع')} hint={t('اسحبي الصور هنا أو اضغطي لاختيارها (حتى 5 صور)')} value={imgs} onChange={setImgs} max={5} />

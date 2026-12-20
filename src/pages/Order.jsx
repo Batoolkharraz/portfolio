@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useLang, L, useGo, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
-import { Field, NoOrders, phone } from '../components/ui.jsx';
+import { Field, NoOrders, PhoneField } from '../components/ui.jsx';
+import { normalizePhone, DEFAULT_CC } from '../data/countries.js';
 import { useCart, useConfig } from '../hooks.jsx';
 import { getStore } from '../data/index.js';
 import { img } from '../data/cloudinary.js';
 
 export default function Order() {
   const { t, tx } = useLang(); const cart = useCart(); const go = useGo(); const { settings } = useConfig();
-  const [f, setF] = useState({ name: '', whatsapp: '', city: '', delivery: 'address', address: '', notes: '', wa: true });
+  const [f, setF] = useState({ name: '', cc: DEFAULT_CC, whatsapp: '', city: '', delivery: 'address', address: '', notes: '', wa: true });
   const [err, setErr] = useState({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const Steps = ({ n }) => (
@@ -23,7 +24,7 @@ export default function Order() {
   const submit = async (e) => {
     e.preventDefault(); const er = {};
     if (!f.name.trim()) er.name = t('اكتبي اسمك');
-    if (!phone(f.whatsapp)) er.whatsapp = t('اكتبي رقم واتساب صحيحًا');
+    const wa = normalizePhone(f.cc, f.whatsapp); if (!wa) er.whatsapp = t('اكتبي رقم واتساب صحيحًا');
     if (!f.city.trim()) er.city = t('اكتبي مدينتك');
     if (f.delivery === 'address' && !f.address.trim()) er.address = t('اكتبي العنوان');
     setErr(er); if (Object.keys(er).length) return;
@@ -32,7 +33,7 @@ export default function Order() {
       const st = await getStore();
       const code = await st.createOrder({ kind: 'print', total: cart.total,
         items: cart.items.map((i) => ({ artId: i.artId, title: i.title, size: i.size, dims: i.dims, qty: i.qty, price: i.price, note: i.note || '', custom: !!i.custom })),
-        customer: { name: f.name.trim(), whatsapp: f.whatsapp.trim(), city: f.city.trim(), delivery: f.delivery, address: f.address.trim(), notes: f.notes.trim(), wa: f.wa } });
+        customer: { name: f.name.trim(), whatsapp: normalizePhone(f.cc, f.whatsapp), city: f.city.trim(), delivery: f.delivery, address: f.address.trim(), notes: f.notes.trim(), wa: f.wa } });
       cart.clear(); go(`/order/done/${code}`);
     } catch (x) { console.error(x); setFail(true); setBusy(false); }
   };
@@ -45,7 +46,7 @@ export default function Order() {
           <h2 className="h2" style={{ marginBottom: 14 }}>{t('بياناتك')}</h2>
           <div className="form">
             <Field label={t('الاسم الكامل')} error={err.name}><input className="in" value={f.name} onChange={set('name')} placeholder={t('اسمك')} autoComplete="name" /></Field>
-            <Field label={t('رقم الواتساب')} error={err.whatsapp}><input className="in" dir="ltr" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="05xxxxxxxx" autoComplete="tel" /></Field>
+            <PhoneField label={t('رقم الواتساب')} cc={f.cc} onCc={(v) => setF({ ...f, cc: v })} value={f.whatsapp} onChange={(v) => setF({ ...f, whatsapp: v })} error={err.whatsapp} />
             <Field label={t('المدينة')} error={err.city}><input className="in" value={f.city} onChange={set('city')} placeholder={t('نابلس')} autoComplete="address-level2" /></Field>
             <Field label={t('طريقة الاستلام')}><select className="in" value={f.delivery} onChange={set('delivery')}><option value="address">{t('توصيل إلى العنوان')}</option><option value="pickup">{t('استلام يدوي')}</option></select></Field>
             {f.delivery === 'address' && <Field label={t('العنوان')} full error={err.address}><input className="in" value={f.address} onChange={set('address')} placeholder={t('الحي، الشارع، أقرب معلم')} autoComplete="street-address" /></Field>}

@@ -3,6 +3,7 @@ import { useLang, useGo } from '../i18n.jsx';
 import { Squiggle } from './Icon.jsx';
 import Icon from './Icon.jsx';
 import { uploadImage } from '../data/cloudinary.js';
+import { COUNTRIES } from '../data/countries.js';
 import { getStore } from '../data/index.js';
 import { useConfig } from '../hooks.jsx';
 
@@ -78,4 +79,18 @@ export function NoOrders({ flag }) {
   return <div className="note" role="status" style={{ marginBottom: 14 }}>{t('الطلبات متوقفة مؤقتًا. جرّبي لاحقًا.')}</div>;
 }
 export const Ph = ({ children, h = 160, style }) => <div className="ph" style={{ minHeight: h, ...style }}>{children}</div>;
+// WhatsApp number with a country code selector. `cc` is the chosen code, `value` what she typed (no need for the 0 or the +).
+export function PhoneField({ label, cc, onCc, value, onChange, error, allowEmail = false, placeholder = '59 123 4567' }) {
+  const { t } = useLang(); const isMail = allowEmail && String(value).includes('@');
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <div className="row" dir="ltr" style={{ flexWrap: 'nowrap', gap: 8 }}>
+        {!isMail && <select className="in" dir="ltr" aria-label={t('رمز الدولة')} value={cc} onChange={(e) => onCc(e.target.value)} style={{ width: 104, flex: 'none' }}>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>+{c.code}</option>)}</select>}
+        <input className="in" dir="ltr" inputMode={isMail ? 'email' : 'tel'} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete={isMail ? 'email' : 'tel-national'} />
+      </div>
+      {error && <span className="err" role="alert">{error}</span>}
+    </div>
+  );
+}
 export const phone = (v) => /^[0-9+\-\s()]{7,20}$/.test(String(v).trim());

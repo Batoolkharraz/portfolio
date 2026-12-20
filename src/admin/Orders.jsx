@@ -1,3 +1,4 @@
+import { waDigits } from '../data/countries.js';
 import { useState } from 'react';
 import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
@@ -6,7 +7,7 @@ import { getStore } from '../data/index.js';
 import { img } from '../data/cloudinary.js';
 import { PageHead, StatusPill, StatusSelect, fmtDate, STATUS } from './adminui.jsx';
 
-export const waLink = (n, text) => { const d = String(n || '').replace(/\D/g, ''); if (!d) return ''; const intl = d.startsWith('00') ? d.slice(2) : d.startsWith('0') ? '972' + d.slice(1) : d; return `https://wa.me/${intl}?text=${encodeURIComponent(text || '')}`; };
+export const waLink = (n, text) => { const intl = waDigits(n); if (!intl) return ''; return `https://wa.me/${intl}?text=${encodeURIComponent(text || '')}`; };
 
 export default function Orders() {
   const { T, tx, lang } = useLang(); const { data } = useData((st) => st.orders.list(), []); const [f, setF] = useState('all'); const [open, setOpen] = useState(null); const [q, setQ] = useState('');

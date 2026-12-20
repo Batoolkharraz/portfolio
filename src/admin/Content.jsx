@@ -19,7 +19,7 @@ function Settings() {
         <div className="stack" style={{ flex: 1, minWidth: 260 }}><Bi label={T('الاسم الظاهر', 'Display name')} value={s.displayName} onChange={(v) => set('displayName', v)} /><Bi label={T('جملة قصيرة تحت الاسم', 'Tagline')} value={s.tagline} onChange={(v) => set('tagline', v)} /></div>
       </div>
       <div className="grid g2">
-        {tx('whatsapp', T('رقم واتساب', 'WhatsApp number'), '05xxxxxxxx')}{tx('email', T('البريد الإلكتروني', 'Email'), 'you@example.com')}
+        {tx('whatsapp', T('رقم واتساب (مع رمز الدولة)', 'WhatsApp number (with country code)'), '+970 59 123 4567')}{tx('email', T('البريد الإلكتروني', 'Email'), 'you@example.com')}
         {tx('instagram', 'Instagram', 'batool.kharraz')}{tx('github', 'GitHub', 'username')}{tx('linkedin', 'LinkedIn', 'https://…')}{tx('cvUrl', T('رابط السيرة الذاتية (PDF)', 'CV link (PDF)'), 'https://…')}
       </div>
       <div className="stack"><Toggle label={T('استقبال طلبات المطبوعات', 'Accepting print orders')} checked={s.acceptingOrders !== false} onChange={(v) => set('acceptingOrders', v)} /><Toggle label={T('استقبال طلبات البورتريه', 'Accepting portrait orders')} checked={s.acceptingPortraits !== false} onChange={(v) => set('acceptingPortraits', v)} /><Toggle label={T('استقبال مشاريع التصميم', 'Accepting design projects')} checked={s.acceptingDesign !== false} onChange={(v) => set('acceptingDesign', v)} /></div>

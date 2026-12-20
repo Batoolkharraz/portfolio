@@ -1,3 +1,4 @@
+import { waDigits } from '../data/countries.js';
 import { useState, useEffect } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { L, useLang, useOtherLangPath, withLang } from '../i18n.jsx';
@@ -27,7 +28,7 @@ export function Header() {
   return (
     <header className="hdr">
       <div className="hdr-in paper">
-        <L to="/" className="logo"><b>{tx(settings.displayName)}</b><span className="tag">{t('فنانة') + ' + IT'}</span></L>
+        <L to="/" className="logo" aria-label={t('الرئيسية')}><span className="tag">{t('فنانة') + ' + IT'}</span></L>
         <nav className="nav" aria-label={t('القائمة الرئيسية')}>
           {NAV.map(([ar, to, ic]) => <Item key={to} to={to} icon={ic} end={to === '/'}>{t(ar)}</Item>)}
         </nav>
@@ -50,7 +51,7 @@ export function Header() {
 export function Footer() {
   const { t, tx } = useLang();
   const { settings: s } = useConfig();
-  const wa = s.whatsapp ? `https://wa.me/${String(s.whatsapp).replace(/\D/g, '')}` : null;
+  const wa = waDigits(s.whatsapp) ? `https://wa.me/${waDigits(s.whatsapp)}` : null;
   return (
     <footer className="ftr">
       <div className="ftr-in paper">
