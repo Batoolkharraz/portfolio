@@ -4,13 +4,13 @@ import Icon from '../components/Icon.jsx';
 import { useData, useConfig } from '../hooks.jsx';
 import { getStore } from '../data/index.js';
 import { uploadImage, img } from '../data/cloudinary.js';
+import { CATS, catOf, catAr, catEn, isExample } from '../data/cats.js';
 import { PageHead, Bi, Toggle, ImageField, Confirm, Lbl, useSave } from './adminui.jsx';
 
-const CATS = [['portrait', 'بورتريه', 'Portrait'], ['story', 'من القصص', 'From stories'], ['other', 'أخرى', 'Other']];
-const blank = () => ({ title: { ar: '', en: '' }, category: 'portrait', image: '', visible: true, sellAsPrint: true, prices: {} });
+const blank = () => ({ title: { ar: '', en: '' }, category: 'drawing', image: '', visible: true, sellAsPrint: true, prices: {} });
 
 function Editor({ item, onClose }) {
-  const { T } = useLang(); const { prices } = useConfig(); const [a, setA] = useState(item); const [msg, run] = useSave();
+  const { T } = useLang(); const { prices } = useConfig(); const [a, setA] = useState({ ...item, category: catOf(item), example: isExample(item) }); const [msg, run] = useSave();
   const set = (k, v) => setA((x) => ({ ...x, [k]: v }));
   const save = () => run(async () => {
     if (!a.image) throw new Error('image'); if (!a.title.ar && !a.title.en) throw new Error('title');
@@ -23,7 +23,8 @@ function Editor({ item, onClose }) {
         <ImageField value={a.image} onChange={(v) => set('image', v)} label={T('الصورة', 'Image')} w={170} h={210} />
         <div className="stack" style={{ flex: 1, minWidth: 260 }}>
           <Bi label={T('العنوان', 'Title')} value={a.title} onChange={(v) => set('title', v)} />
-          <Lbl label={T('النوع', 'Category')}><select className="in" value={a.category} onChange={(e) => set('category', e.target.value)}>{CATS.map(([k, ar, en]) => <option key={k} value={k}>{T(ar, en)}</option>)}</select></Lbl>
+          <Lbl label={T('النوع', 'Category')}><select className="in" value={catOf(a)} onChange={(e) => set('category', e.target.value)}>{CATS.map(([k, ar, en]) => <option key={k} value={k}>{T(ar, en)}</option>)}</select></Lbl>
+          <Toggle label={T('مثال في صفحة البورتريه', 'Example on the portrait page')} checked={!!a.example} onChange={(v) => set('example', v)} />
           <Toggle label={T('تظهر في الموقع', 'Show on the site')} checked={a.visible !== false} onChange={(v) => set('visible', v)} />
           <Toggle label={T('تُباع كمطبوعة', 'Sell as a print')} checked={a.sellAsPrint !== false} onChange={(v) => set('sellAsPrint', v)} />
         </div>
@@ -38,7 +39,7 @@ function Editor({ item, onClose }) {
 
 export default function Artworks() {
   const { T, tx, lang } = useLang(); const { data } = useData((st) => st.artworks.list(), []); const [ed, setEd] = useState(null); const [f, setF] = useState('all'); const [bulk, setBulk] = useState('');
-  const list = (data || []).filter((a) => f === 'all' || a.category === f);
+  const list = (data || []).filter((a) => f === 'all' || catOf(a) === f);
   const quick = async (a, patch) => { const st = await getStore(); await st.artworks.save({ ...a, ...patch }); };
   const bulkAdd = async (files) => {
     const st = await getStore(); let n = 0;
@@ -59,7 +60,7 @@ export default function Artworks() {
           <div key={a.id} className="card stack" style={{ padding: 10, gap: 8, opacity: a.visible === false ? .55 : 1 }}>
             <img src={img(a.image, 400)} alt={tx(a.title)} loading="lazy" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', borderRadius: 10 }} />
             <b style={{ fontSize: 15 }}>{tx(a.title) || '—'}</b>
-            <div className="row" style={{ gap: 4 }}><span className="pill">{T(...(CATS.find((c) => c[0] === a.category)?.slice(1) || ['أخرى', 'Other']))}</span>{a.sellAsPrint === false && <span className="pill">{T('غير معروضة للبيع', 'Not for sale')}</span>}{a.visible === false && <span className="pill">{T('مخفية', 'Hidden')}</span>}</div>
+            <div className="row" style={{ gap: 4 }}><span className="pill">{T(catAr(a), catEn(a))}</span>{a.sellAsPrint === false && <span className="pill">{T('غير معروضة للبيع', 'Not for sale')}</span>}{a.visible === false && <span className="pill">{T('مخفية', 'Hidden')}</span>}</div>
             <div className="row" style={{ gap: 6 }}>
               <button type="button" className="btn sm" onClick={() => setEd(a)}><Icon n="edit" s={14} flip={false} />{T('تعديل', 'Edit')}</button>
               <button type="button" className="btn sm icon" aria-label={a.visible === false ? T('إظهار', 'Show') : T('إخفاء', 'Hide')} onClick={() => quick(a, { visible: a.visible === false })}><Icon n="eye" s={14} flip={false} /></button>

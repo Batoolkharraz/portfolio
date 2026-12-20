@@ -4,13 +4,15 @@ import Icon from '../components/Icon.jsx';
 import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, phone } from '../components/ui.jsx';
 import { useData, useConfig } from '../hooks.jsx';
 import { img } from '../data/cloudinary.js';
+import { isExample } from '../data/cats.js';
 
 const PK = [['face', 'وجه', 'وجه وكتفان', ['نسخة رقمية عالية الدقة', 'تعديل واحد بعد السكتش'], 'pink'], ['half', 'نصف جسم', 'من الرأس حتى الخصر', ['خلفية بسيطة بلون', 'تعديلان بعد السكتش'], 'yellow'], ['full', 'جسم كامل', 'الشخص كاملًا', ['خلفية مرسومة', 'تعديلان بعد السكتش'], 'green']];
 
 export default function Portraits() {
   const { t, tx, lang } = useLang(); const { prices } = useConfig(); const P = prices.portrait;
   const { data } = useData((st) => st.artworks.list(), []);
-  const examples = (data || []).filter((a) => a.category === 'portrait' && a.visible !== false).slice(0, 4);
+  const shown = (data || []).filter((a) => a.visible !== false);
+  const examples = (shown.some(isExample) ? shown.filter(isExample) : shown).slice(0, 4);
   const [f, setF] = useState({ name: '', whatsapp: '', city: '', deadline: '', desc: '', print: false, pkg: 'half', people: 1 });
   const [imgs, setImgs] = useState([]); const [err, setErr] = useState({});
   const [st, submit] = useSubmitRequest('portrait');

@@ -52,6 +52,11 @@ export const useWidth = () => {
   useEffect(() => { const f = () => setW(window.innerWidth); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   return w;
 };
+export const useHeight = () => {
+  const [h, setH] = useState(typeof window === 'undefined' ? 800 : window.innerHeight);
+  useEffect(() => { const f = () => setH(window.innerHeight); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return h;
+};
 export { isDemo };
 // price of one print size for one artwork (an artwork can override a size)
 export const printPrice = (art, size) => (art?.prices && art.prices[size.id] != null && art.prices[size.id] !== '' ? Number(art.prices[size.id]) : size.price);

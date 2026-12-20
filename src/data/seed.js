@@ -27,21 +27,22 @@ export const SETTINGS = {
 };
 
 const A = (id, ar, en, cat, image, sell = true) => ({ id, title: b(ar, en), category: cat, image, visible: true, sellAsPrint: sell, prices: {}, createdAt: 0 });
+const EXAMPLES = ['sway', 'umbrella', 'hijab', 'baby', 'family'];
 export const ARTWORKS = [
-  A('sway', 'ارقصي معي', 'Sway with me', 'portrait', img('sway')),
-  A('umbrella', 'بنت المظلة في البندقية', 'Girl with umbrella', 'portrait', img('umbrella')),
-  A('hijab', 'الوشاح البنفسجي', 'The purple scarf', 'portrait', img('hijab')),
-  A('baby', 'طفل في الغابة', 'Jungle baby', 'portrait', img('baby')),
-  A('family', 'العائلة', 'Family', 'portrait', img('family')),
-  A('h_camera', 'من «ما وراء حورية»: الكاميرا', 'From “Beyond Houria”: the camera', 'story', img('h_camera')),
-  A('h_winter', 'من «ما وراء حورية»: الشتاء', 'From “Beyond Houria”: winter', 'story', img('h_winter')),
-  A('h_running', 'من «ما وراء حورية»: الركض', 'From “Beyond Houria”: running', 'story', img('h_running')),
-  A('h_clock', 'من «ما وراء حورية»: الساعة', 'From “Beyond Houria”: the clock', 'story', img('h_clock')),
-  A('h_therapy', 'من «ما وراء حورية»: الجلسة', 'From “Beyond Houria”: the sitting', 'story', img('h_therapy')),
-  A('h_potions', 'من «ما وراء حورية»: الجرعات', 'From “Beyond Houria”: the potions', 'story', img('h_potions')),
-  A('h_desk', 'من «ما وراء حورية»: المكتب', 'From “Beyond Houria”: the office', 'story', img('h_desk')),
-  A('choco_cover', 'غلاف «الشوكولاتة العجيبة»', '“The Wonderful Chocolate” cover', 'story', img('choco_cover')),
-];
+  A('sway', 'ارقصي معي', 'Sway with me', 'drawing', img('sway')),
+  A('umbrella', 'بنت المظلة في البندقية', 'Girl with umbrella', 'drawing', img('umbrella')),
+  A('hijab', 'الوشاح البنفسجي', 'The purple scarf', 'drawing', img('hijab')),
+  A('baby', 'طفل في الغابة', 'Jungle baby', 'drawing', img('baby')),
+  A('family', 'العائلة', 'Family', 'drawing', img('family')),
+  A('h_camera', 'من «ما وراء حورية»: الكاميرا', 'From “Beyond Houria”: the camera', 'print', img('h_camera')),
+  A('h_winter', 'من «ما وراء حورية»: الشتاء', 'From “Beyond Houria”: winter', 'print', img('h_winter')),
+  A('h_running', 'من «ما وراء حورية»: الركض', 'From “Beyond Houria”: running', 'print', img('h_running')),
+  A('h_clock', 'من «ما وراء حورية»: الساعة', 'From “Beyond Houria”: the clock', 'print', img('h_clock')),
+  A('h_therapy', 'من «ما وراء حورية»: الجلسة', 'From “Beyond Houria”: the sitting', 'print', img('h_therapy')),
+  A('h_potions', 'من «ما وراء حورية»: الجرعات', 'From “Beyond Houria”: the potions', 'print', img('h_potions')),
+  A('h_desk', 'من «ما وراء حورية»: المكتب', 'From “Beyond Houria”: the office', 'print', img('h_desk')),
+  A('choco_cover', 'غلاف «الشوكولاتة العجيبة»', '“The Wonderful Chocolate” cover', 'poster', img('choco_cover')),
+].map((a) => (EXAMPLES.includes(a.id) ? { ...a, example: true } : a));
 
 const pages = (n, ...imgs) => Array.from({ length: n }, (_, i) => ({ image: imgs[i] ? img(imgs[i]) : '', text: b('', ''), shot: '', sec: 3 }));
 export const STORIES = [
