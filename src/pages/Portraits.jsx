@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
 import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, phone } from '../components/ui.jsx';
@@ -8,11 +8,30 @@ import { isExample } from '../data/cats.js';
 
 const PK = [['face', 'وجه', 'وجه وكتفان', ['نسخة رقمية عالية الدقة', 'تعديل واحد بعد السكتش'], 'pink'], ['half', 'نصف جسم', 'من الرأس حتى الخصر', ['خلفية بسيطة بلون', 'تعديلان بعد السكتش'], 'yellow'], ['full', 'جسم كامل', 'الشخص كاملًا', ['خلفية مرسومة', 'تعديلان بعد السكتش'], 'green']];
 
+// Examples slider: as many drawings as you add, swipe or use the arrows
+function Slider({ label, children }) {
+  const { t, lang } = useLang(); const ref = useRef(null); const [at, setAt] = useState({ start: true, end: true });
+  const measure = () => { const el = ref.current; if (!el) return; const x = Math.abs(el.scrollLeft); setAt({ start: x < 8, end: x + el.clientWidth >= el.scrollWidth - 8 }); };
+  useEffect(() => { measure(); window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); });
+  const go = (d) => { const el = ref.current; const rtl = getComputedStyle(el).direction === 'rtl'; el.scrollBy({ left: d * (rtl ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' }); };
+  const back = { flip: false, style: { transform: lang === 'en' ? undefined : 'scaleX(-1)' } };
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div className="row" style={{ justifyContent: 'flex-end', gap: 8, marginBottom: 8, display: at.start && at.end ? 'none' : 'flex' }}>
+        <button type="button" className="btn sm" aria-label={t('السابق')} disabled={at.start} onClick={() => go(-1)}><Icon n="arrow" s={18} {...back} /></button>
+        <button type="button" className="btn sm" aria-label={t('التالي')} disabled={at.end} onClick={() => go(1)}><Icon n="arrow" s={18} /></button>
+      </div>
+      <div ref={ref} role="region" aria-label={label} tabIndex={0} onScroll={measure}
+        style={{ display: 'flex', gap: 16, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '4px 4px 16px', scrollbarWidth: 'thin' }}>{children}</div>
+    </div>
+  );
+}
+
 export default function Portraits() {
   const { t, tx, lang } = useLang(); const { prices } = useConfig(); const P = prices.portrait;
   const { data } = useData((st) => st.artworks.list(), []);
   const shown = (data || []).filter((a) => a.visible !== false);
-  const examples = (shown.some(isExample) ? shown.filter(isExample) : shown).slice(0, 4);
+  const examples = shown.some(isExample) ? shown.filter(isExample) : shown;
   const [f, setF] = useState({ name: '', whatsapp: '', city: '', deadline: '', desc: '', print: false, pkg: 'half', people: 1, bg: false });
   const [imgs, setImgs] = useState([]); const [err, setErr] = useState({});
   const [st, submit] = useSubmitRequest('portrait');
@@ -38,7 +57,7 @@ export default function Portraits() {
         actions={<><a className="btn pink" href="#order"><Icon n="brush" s={18} />{t('اطلبي الآن')}</a><a className="btn" href="#examples"><Icon n="eye" s={18} />{t('شاهدي الأمثلة')}</a></>}
         art={<div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>{examples.slice(0, 3).map((a, i) => <img key={a.id} src={img(a.image, 300)} alt="" style={{ width: 'clamp(84px,27vw,130px)', aspectRatio: '130/170', objectFit: 'cover', borderRadius: 12, border: '2px solid #26324F', transform: `rotate(${[-5, 2, 6][i]}deg)`, boxShadow: 'var(--shadow)' }} />)}</div>} />
       <section id="examples" className="sec"><h2 className="h2">{t('أمثلة من رسوماتي')}</h2>
-        <div className="grid g4 keep2" style={{ marginTop: 16 }}>{examples.map((a) => <figure key={a.id} style={{ margin: 0 }} className="paper"><img src={img(a.image, 500)} alt={tx(a.title)} loading="lazy" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', display: 'block', borderRadius: '18px 18px 0 0' }} /><figcaption style={{ padding: '8px 12px', fontWeight: 800 }}>{lang === 'en' ? 'Portrait: ' : 'بورتريه '}{tx(a.title)}</figcaption></figure>)}</div></section>
+        <Slider label={t('أمثلة من رسوماتي')}>{examples.map((a) => <figure key={a.id} style={{ margin: 0, flex: '0 0 clamp(190px, 22%, 270px)', scrollSnapAlign: 'start' }} className="paper"><img src={img(a.image, 500)} alt={tx(a.title)} loading="lazy" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', display: 'block', borderRadius: '18px 18px 0 0' }} /><figcaption style={{ padding: '8px 12px', fontWeight: 800 }}>{lang === 'en' ? 'Portrait: ' : 'بورتريه '}{tx(a.title)}</figcaption></figure>)}</Slider></section>
       <section className="sec"><h2 className="h2">{t('الباقات والأسعار')}</h2><div className="muted" style={{ fontWeight: 700 }}>{t('الأسعار هنا أمثلة افتراضية. تغيّرينها من لوحة التحكم في أي وقت.')}</div>
         <div className="grid g3" style={{ marginTop: 16 }}>
           {PK.map(([k, h, sub, li, c]) => (
