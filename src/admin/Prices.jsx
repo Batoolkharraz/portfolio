@@ -12,7 +12,7 @@ export default function Prices() {
   const setSize = (i, patch) => setP((x) => ({ ...x, printSizes: x.printSizes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const setPort = (k, v) => setP((x) => ({ ...x, portrait: { ...x.portrait, [k]: v === '' ? '' : Number(v) } }));
   const save = () => run(async () => { const st = await getStore(); await st.saveConfig({ prices: { ...p, printSizes: p.printSizes.map((s) => ({ ...s, price: Number(s.price) || 0 })) } }); });
-  const num = (v, on, label, hint) => <Lbl label={label} hint={hint}><input className="in" type="number" min="0" inputMode="numeric" dir="ltr" value={v ?? ''} onChange={(e) => on(e.target.value)} /></Lbl>;
+  const num = (v, on, label, hint) => <Lbl label={label} hint={hint}><input className="in" type="number" min="0" step="any" inputMode="decimal" dir="ltr" value={v ?? ''} onChange={(e) => on(e.target.value)} /></Lbl>;
   return (
     <div className="stack" style={{ gap: 16 }}>
       <PageHead title={T('الأسعار', 'Prices')}><span role="status" style={{ fontWeight: 800 }}>{msg}</span><button type="button" className="btn pink" onClick={save}><Icon n="check" s={18} flip={false} />{T('حفظ الأسعار', 'Save prices')}</button></PageHead>
@@ -29,6 +29,12 @@ export default function Prices() {
           </div>))}
         <button type="button" className="btn" onClick={() => setP((x) => ({ ...x, printSizes: [...x.printSizes, { id: 's' + Date.now().toString(36), label: { ar: '', en: '' }, dims: { ar: '', en: '' }, price: 0 }] }))}><Icon n="plus" s={18} flip={false} />{T('مقاس جديد', 'New size')}</button>
       </section>
+      <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('المقاس الخاص (عرض × ارتفاع)', 'Custom print size (width × height)')}</h2>
+        <p className="muted" style={{ margin: 0, fontWeight: 600 }}>{T('عندما تختار الزبونة مقاسًا خاصًا يظهر لها سعر تقريبي = المساحة × سعر السنتيمتر المربع، ولا يقل عن أقل سعر. تؤكدين لها السعر على واتساب.', 'When a customer picks a custom size she sees an estimate = area × price per square centimetre, never lower than the lowest price. You confirm the price with her on WhatsApp.')}</p>
+        <div className="grid g3">
+          {num(p.custom?.perCm2, (v) => setP((x) => ({ ...x, custom: { ...x.custom, perCm2: v === '' ? '' : Number(v) } })), T('سعر السنتيمتر المربع (₪)', 'Price per square cm (₪)'), T('مثال: 0.05 يعني ٢٤٠٠ سم² = ١٢٠ ₪', 'Example: 0.05 means 2400 cm² = ₪120'))}
+          {num(p.custom?.min, (v) => setP((x) => ({ ...x, custom: { ...x.custom, min: v === '' ? '' : Number(v) } })), T('أقل سعر (₪)', 'Lowest price (₪)'))}
+        </div></section>
       <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('باقات البورتريه (₪)', 'Portrait packages (₪)')}</h2>
         <div className="grid g3">
           {num(p.portrait.face, (v) => setPort('face', v), T('الوجه', 'Face only'))}{num(p.portrait.half, (v) => setPort('half', v), T('نصف الجسم', 'Half body'))}{num(p.portrait.full, (v) => setPort('full', v), T('الجسم كاملًا', 'Full body'))}

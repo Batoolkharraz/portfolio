@@ -34,7 +34,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState(() => { try { return JSON.parse(localStorage.getItem(CKEY)) || []; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem(CKEY, JSON.stringify(items)); } catch { /* ignore */ } }, [items]);
   const add = useCallback((it) => setItems((cur) => {
-    const i = cur.findIndex((x) => x.artId === it.artId && x.sizeId === it.sizeId);
+    const i = cur.findIndex((x) => x.artId === it.artId && x.sizeId === it.sizeId && (x.note || '') === (it.note || ''));
     if (i >= 0) return cur.map((x, j) => (j === i ? { ...x, qty: Math.min(50, x.qty + it.qty) } : x));
     return [...cur, it];
   }), []);
@@ -60,4 +60,10 @@ export const useHeight = () => {
 export { isDemo };
 // price of one print size for one artwork (an artwork can override a size)
 export const printPrice = (art, size) => (art?.prices && art.prices[size.id] != null && art.prices[size.id] !== '' ? Number(art.prices[size.id]) : size.price);
+// area (cm2) of a print size from its dims text such as "21×30 cm"; custom sizes: width x height
+export const sizeArea = (size) => { const m = String(size?.dims?.en || size?.dims?.ar || '').match(/(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/); return m ? Number(m[1]) * Number(m[2]) : 0; };
+export const TEXT_FROM = 600; // a sentence can be added to the print from A4 (21x30 = 630 cm2) and bigger
+export const CUSTOM_MIN = 5; export const CUSTOM_MAX = 200; // cm
+// price estimate of a custom size (rounded to 5), confirmed with the customer afterwards
+export const customPrice = (prices, w, h) => { const c = prices.custom || { perCm2: 0.05, min: 30 }; return Math.max(Number(c.min) || 0, Math.round((w * h * (Number(c.perCm2) || 0)) / 5) * 5); };
 export const fromPrice = (art, sizes) => Math.min(...sizes.map((s) => printPrice(art, s)));

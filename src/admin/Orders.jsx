@@ -31,7 +31,7 @@ export default function Orders() {
             {open === o.id && (
               <div className="stack" style={{ marginTop: 12, gap: 10 }}>
                 <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{T('الرسمة', 'Drawing')}</th><th>{T('المقاس', 'Size')}</th><th>{T('الكمية', 'Qty')}</th><th>{T('السعر', 'Price')}</th></tr></thead>
-                  <tbody>{(o.items || []).map((it, i) => <tr key={i}><td>{tx(it.title)}</td><td>{tx(it.size)} {tx(it.dims)}</td><td>{it.qty}</td><td>{money((it.price || 0) * (it.qty || 1))}</td></tr>)}</tbody></table></div>
+                  <tbody>{(o.items || []).map((it, i) => <tr key={i}><td>{tx(it.title)}{it.note && <div style={{ fontWeight: 800 }}>{T('النص على الرسمة', 'Text on the print')}: “{it.note}”</div>}</td><td>{tx(it.size)} {tx(it.dims)}{it.custom && <div className="small" style={{ fontWeight: 800 }}>{T('مقاس خاص: السعر تقريبي، أكّديه مع الزبونة', 'Custom size: estimated price, confirm it with the customer')}</div>}</td><td>{it.qty}</td><td>{money((it.price || 0) * (it.qty || 1))}</td></tr>)}</tbody></table></div>
                 <div className="grid g2" style={{ fontWeight: 600 }}>
                   <div>{T('رقم واتساب', 'WhatsApp')}: <span dir="ltr">{o.customer?.whatsapp}</span><br />{T('المدينة', 'City')}: {o.customer?.city || '—'}<br />{T('الاستلام', 'Delivery')}: {o.customer?.delivery === 'address' ? `${T('توصيل', 'Delivery')}: ${o.customer?.address}` : T('استلام من عندي', 'Pickup')}</div>
                   <div>{T('ملاحظات', 'Notes')}: {o.customer?.notes || '—'}<br />{T('الدفع', 'Payment')}: <b>{o.paymentStatus === 'paid' ? T('مدفوع', 'Paid') : T('غير مدفوع', 'Unpaid')}</b></div>

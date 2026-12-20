@@ -15,6 +15,7 @@ export const PRINT_SIZES = [
 
 export const PRICES = {
   printSizes: PRINT_SIZES,
+  custom: { perCm2: 0.05, min: 30 }, // custom print size: price per square centimetre, and the lowest price
   portrait: { face: 70, half: 120, full: 170, person: 60, background: 30, rushPct: 25 },
   texts: { tech: b('السعر بالاتفاق', 'By agreement'), design: b('السعر حسب المشروع', 'Depends on the project') },
 };

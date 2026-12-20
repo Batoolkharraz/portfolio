@@ -111,7 +111,7 @@ textarea.in{min-height:100px;resize:vertical}
 /* size pills, stepper */
 .sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .size{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:62px;border-radius:12px;border:2px solid rgba(38,50,79,.8);background:#FFFDF6;font-weight:800;cursor:pointer;padding:4px}
-.size small{font-weight:600;font-size:12px}.size.on{background:linear-gradient(#FFE189,#F6C453)}
+.size small{font-weight:600;font-size:12px;direction:ltr;unicode-bidi:isolate}.size.on{background:linear-gradient(#FFE189,#F6C453)}
 .step{display:inline-flex;align-items:center;gap:10px}
 .step button{width:40px;height:40px;border-radius:12px;border:2px solid rgba(38,50,79,.8);background:#FFFDF6;cursor:pointer;font-size:20px;font-weight:800;line-height:1}
 .price{font-family:var(--display);font-size:44px;line-height:1}

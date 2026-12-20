@@ -31,7 +31,7 @@ export default function Order() {
     try {
       const st = await getStore();
       const code = await st.createOrder({ kind: 'print', total: cart.total,
-        items: cart.items.map((i) => ({ artId: i.artId, title: i.title, size: i.size, dims: i.dims, qty: i.qty, price: i.price })),
+        items: cart.items.map((i) => ({ artId: i.artId, title: i.title, size: i.size, dims: i.dims, qty: i.qty, price: i.price, note: i.note || '', custom: !!i.custom })),
         customer: { name: f.name.trim(), whatsapp: f.whatsapp.trim(), city: f.city.trim(), delivery: f.delivery, address: f.address.trim(), notes: f.notes.trim(), wa: f.wa } });
       cart.clear(); go(`/order/done/${code}`);
     } catch (x) { console.error(x); setFail(true); setBusy(false); }
@@ -57,14 +57,15 @@ export default function Order() {
         <aside className="paper card stack" aria-label={t('طلبي')}>
           <h2 className="h2" style={{ fontSize: 28 }}>{t('طلبي')}</h2>
           {cart.items.map((i, k) => (
-            <div key={i.artId + i.sizeId} className="row" style={{ gap: 12, flexWrap: 'nowrap', borderBottom: '1px solid rgba(38,50,79,.2)', paddingBottom: 10 }}>
+            <div key={k} className="row" style={{ gap: 12, flexWrap: 'nowrap', borderBottom: '1px solid rgba(38,50,79,.2)', paddingBottom: 10 }}>
               <img src={img(i.image, 200)} alt="" style={{ width: 64, height: 76, objectFit: 'cover', borderRadius: 10, border: '2px solid rgba(38,50,79,.7)' }} />
-              <div style={{ flex: 1, minWidth: 0 }}><b>{tx(i.title)}</b><div className="small muted" style={{ fontWeight: 700 }}>{tx(i.size)} · {tx(i.dims)}</div>
+              <div style={{ flex: 1, minWidth: 0 }}><b>{tx(i.title)}</b><div className="small muted" style={{ fontWeight: 700 }}>{tx(i.size)} · {tx(i.dims)}{i.custom ? ` · ${t('سعر تقريبي')}` : ''}</div>{i.note && <div className="small" style={{ fontWeight: 700 }}>{t('النص على الرسمة')}: “{i.note}”</div>}
                 <div className="step" style={{ marginTop: 4 }}><button type="button" style={{ width: 30, height: 30 }} aria-label={t('أقل')} onClick={() => cart.setQty(k, i.qty - 1)}>−</button><b>{i.qty}</b><button type="button" style={{ width: 30, height: 30 }} aria-label={t('أكثر')} onClick={() => cart.setQty(k, i.qty + 1)}>+</button></div></div>
               <div style={{ textAlign: 'end' }}><b style={{ fontSize: 18 }}>{money(i.qty * i.price)}</b><br /><button type="button" className="btn sm" style={{ marginTop: 4 }} aria-label={t('حذف')} onClick={() => cart.remove(k)}><Icon n="trash" s={16} /></button></div>
             </div>
           ))}
           <div className="row" style={{ justifyContent: 'space-between', fontWeight: 800 }}><span>{t('المجموع')}</span><b style={{ fontSize: 24 }}>{money(cart.total)}</b></div>
+          {cart.items.some((i) => i.custom) && <div className="small muted" style={{ fontWeight: 700 }}>{t('المجموع يشمل سعرًا تقريبيًا للمقاس الخاص. أؤكد لكِ السعر على واتساب.')}</div>}
           <div className="row" style={{ justifyContent: 'space-between', fontWeight: 700 }}><span>{t('التوصيل')}</span><span>{t('يُحدَّد حسب مدينتك')}</span></div>
           <div className="ok small"><Icon n="check" s={16} /> {t('الدفع نقدًا عند الاستلام.')}</div>
         </aside>

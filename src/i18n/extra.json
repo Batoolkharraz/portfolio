@@ -51,5 +51,18 @@
  "أضيفي خلفية مرسومة": "Add a painted background",
  "مشمولة في هذه الباقة": "Included in this package",
  "السعر النهائي": "Final price",
- "أؤكد لكِ السعر على واتساب بعد رؤية الصور، قبل أن أبدأ الرسم.": "I confirm the price with you on WhatsApp after I see the photos, before I start drawing."
+ "أؤكد لكِ السعر على واتساب بعد رؤية الصور، قبل أن أبدأ الرسم.": "I confirm the price with you on WhatsApp after I see the photos, before I start drawing.",
+ "مقاس خاص": "Custom size",
+ "العرض × الارتفاع": "Width × height",
+ "حسب المقاس": "By size",
+ "العرض (سم)": "Width (cm)",
+ "الارتفاع (سم)": "Height (cm)",
+ "اكتبي مقاسًا بين 5 و200 سم لكل جهة.": "Enter a size between 5 and 200 cm for each side.",
+ "اكتبي المقاس الذي تريدينه بالسنتيمتر. السعر تقريبي وأؤكده لكِ على واتساب قبل التنفيذ.": "Type the size you want in centimetres. The price is an estimate and I confirm it with you on WhatsApp before I print.",
+ "جملة أو نص على البوستر (اختياري)": "A sentence or text on the poster (optional)",
+ "مثلًا: اسم، تاريخ أو جملة تحبينها": "e.g. a name, a date or a sentence you like",
+ "إضافة جملة أو نص على الرسمة متاحة من مقاس A4 وما فوق.": "Adding a sentence or text on the drawing is available from A4 and bigger.",
+ "سعر تقريبي": "Estimated price",
+ "النص على الرسمة": "Text on the print",
+ "المجموع يشمل سعرًا تقريبيًا للمقاس الخاص. أؤكد لكِ السعر على واتساب.": "The total includes an estimated price for the custom size. I confirm the price with you on WhatsApp."
 }
