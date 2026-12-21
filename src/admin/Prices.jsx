@@ -1,16 +1,24 @@
 import { useState, useEffect } from 'react';
 import { useLang } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
-import { useConfig } from '../hooks.jsx';
+import { useConfig, portraitFees } from '../hooks.jsx';
 import { getStore } from '../data/index.js';
 import { PageHead, Bi, Lbl, Confirm, useSave } from './adminui.jsx';
 
+const PKGS = [['face', 'الوجه', 'Face only'], ['half', 'نصف الجسم', 'Half body'], ['full', 'الجسم كاملًا', 'Full body']];
+
 export default function Prices() {
-  const { T } = useLang(); const { prices } = useConfig(); const [p, setP] = useState(null); const [msg, run] = useSave();
-  useEffect(() => { if (!p) setP(JSON.parse(JSON.stringify(prices))); }, [prices]); // eslint-disable-line
-  if (!p) return null;
+  const { T } = useLang(); const { prices, loaded } = useConfig(); const [p, setP] = useState(null); const [msg, run] = useSave();
+  useEffect(() => {
+    if (p || !loaded) return;
+    const x = JSON.parse(JSON.stringify(prices));
+    x.portrait.fees = Object.fromEntries(PKGS.map(([k]) => [k, portraitFees(x.portrait, k)]));
+    setP(x);
+  }, [prices, loaded]); // eslint-disable-line
+  if (!p) return <div aria-busy="true" />;
   const setSize = (i, patch) => setP((x) => ({ ...x, printSizes: x.printSizes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const setPort = (k, v) => setP((x) => ({ ...x, portrait: { ...x.portrait, [k]: v === '' ? '' : Number(v) } }));
+  const setFee = (pkg, k, v) => setP((x) => ({ ...x, portrait: { ...x.portrait, fees: { ...x.portrait.fees, [pkg]: { ...x.portrait.fees[pkg], [k]: v === '' ? '' : Number(v) } } } }));
   const save = () => run(async () => { const st = await getStore(); await st.saveConfig({ prices: { ...p, printSizes: p.printSizes.map((s) => ({ ...s, price: Number(s.price) || 0 })) } }); });
   const num = (v, on, label, hint) => <Lbl label={label} hint={hint}><input className="in" type="number" min="0" step="any" inputMode="decimal" dir="ltr" value={v ?? ''} onChange={(e) => on(e.target.value)} /></Lbl>;
   return (
@@ -36,10 +44,19 @@ export default function Prices() {
           {num(p.custom?.min, (v) => setP((x) => ({ ...x, custom: { ...x.custom, min: v === '' ? '' : Number(v) } })), T('أقل سعر (₪)', 'Lowest price (₪)'))}
         </div></section>
       <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('باقات البورتريه (₪)', 'Portrait packages (₪)')}</h2>
-        <div className="grid g3">
-          {num(p.portrait.face, (v) => setPort('face', v), T('الوجه', 'Face only'))}{num(p.portrait.half, (v) => setPort('half', v), T('نصف الجسم', 'Half body'))}{num(p.portrait.full, (v) => setPort('full', v), T('الجسم كاملًا', 'Full body'))}
-          {num(p.portrait.person, (v) => setPort('person', v), T('كل شخص إضافي', 'Each extra person'))}{num(p.portrait.background, (v) => setPort('background', v), T('خلفية مرسومة', 'Drawn background'))}{num(p.portrait.rushPct, (v) => setPort('rushPct', v), T('الاستعجال %', 'Rush %'), T('نسبة تُضاف على السعر', 'Percent added to the price'))}
-        </div></section>
+        {PKGS.map(([k, ar, en]) => (
+          <fieldset key={k} className="card" style={{ background: '#FFFDF6', padding: 12, margin: 0, minWidth: 0 }}>
+            <legend style={{ fontWeight: 800, padding: '0 6px' }}>{T(ar, en)}</legend>
+            <div className="grid g3" style={{ alignItems: 'end' }}>
+              {num(p.portrait[k], (v) => setPort(k, v), T('سعر الباقة', 'Package price'))}
+              {num(p.portrait.fees[k].person, (v) => setFee(k, 'person', v), T('كل شخص إضافي', 'Each extra person'))}
+              {k === 'full'
+                ? <Lbl label={T('خلفية مرسومة', 'Drawn background')}><input className="in" disabled value={T('مشمولة في السعر', 'Included in the price')} /></Lbl>
+                : num(p.portrait.fees[k].background, (v) => setFee(k, 'background', v), T('خلفية مرسومة', 'Drawn background'))}
+            </div>
+          </fieldset>))}
+        <div className="grid g3">{num(p.portrait.rushPct, (v) => setPort('rushPct', v), T('الاستعجال %', 'Rush %'), T('نسبة تُضاف على السعر', 'Percent added to the price'))}</div>
+      </section>
       <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('نصوص الأسعار', 'Price notes')}</h2>
         <Bi label={T('المواقع والتطبيقات', 'Websites and apps')} value={p.texts?.tech} onChange={(v) => setP((x) => ({ ...x, texts: { ...x.texts, tech: v } }))} />
         <Bi label={T('التصميم الجرافيكي', 'Graphic design')} value={p.texts?.design} onChange={(v) => setP((x) => ({ ...x, texts: { ...x.texts, design: v } }))} /></section>

@@ -22,7 +22,7 @@ export const useStoreRef = () => { const [st, setSt] = useState(null); useEffect
 const CfgCtx = createContext({ prices: PRICES, settings: SETTINGS });
 export function ConfigProvider({ children }) {
   const { data } = useData((st) => st.getConfig(), []);
-  const v = { prices: { ...PRICES, ...(data?.prices || {}) }, settings: { ...SETTINGS, ...(data?.settings || {}) } };
+  const v = { prices: { ...PRICES, ...(data?.prices || {}) }, settings: { ...SETTINGS, ...(data?.settings || {}) }, loaded: !!data };
   return <CfgCtx.Provider value={v}>{children}</CfgCtx.Provider>;
 }
 export const useConfig = () => useContext(CfgCtx);
@@ -67,3 +67,9 @@ export const CUSTOM_MIN = 5; export const CUSTOM_MAX = 200; // cm
 // price estimate of a custom size (rounded to 5), confirmed with the customer afterwards
 export const customPrice = (prices, w, h) => { const c = prices.custom || { perCm2: 0.05, min: 30 }; return Math.max(Number(c.min) || 0, Math.round((w * h * (Number(c.perCm2) || 0)) / 5) * 5); };
 export const fromPrice = (art, sizes) => Math.min(...sizes.map((s) => printPrice(art, s)));
+// extra-person and background fees of one portrait package. Prices saved earlier had one fee for all packages.
+// The full body package always includes the painted background.
+export const portraitFees = (P, pkg) => {
+  const pick = (v, old) => Number(v ?? old) || 0;
+  return { person: pick(P.fees?.[pkg]?.person, P.person), background: pkg === 'full' ? 0 : pick(P.fees?.[pkg]?.background, P.background) };
+};

@@ -1,7 +1,7 @@
-// Drawing types. A drawing is a print, a poster or a drawing (general).
-export const CATS = [['print', 'مطبوعات', 'Prints'], ['poster', 'بوسترات', 'Posters'], ['drawing', 'رسومات', 'Drawings']];
-// Older saved drawings used portrait / story / other. They still work: they are shown under the new types.
-const LEGACY = { portrait: 'drawing', story: 'print', other: 'drawing', wool: 'drawing' };
+// Drawing types: taken from one of the stories, or a drawing on its own.
+export const CATS = [['story', 'من القصص', 'From stories'], ['drawing', 'رسومات', 'Drawings']];
+// Older saved drawings used other types. They still work: "print" was the story pictures, the rest are drawings.
+const LEGACY = { print: 'story' };
 export const catOf = (a) => (CATS.some((c) => c[0] === a?.category) ? a.category : LEGACY[a?.category] || 'drawing');
 export const catAr = (a) => CATS.find((c) => c[0] === catOf(a))[1];
 export const catEn = (a) => CATS.find((c) => c[0] === catOf(a))[2];

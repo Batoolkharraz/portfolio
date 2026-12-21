@@ -3,7 +3,7 @@ import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
 import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, PhoneField, Art, Slider } from '../components/ui.jsx';
 import { normalizePhone, DEFAULT_CC } from '../data/countries.js';
-import { useData, useConfig } from '../hooks.jsx';
+import { useData, useConfig, portraitFees } from '../hooks.jsx';
 import { img } from '../data/cloudinary.js';
 import { isExample } from '../data/cats.js';
 
@@ -20,9 +20,10 @@ export default function Portraits() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   // final price = package + extra people + painted background (the full body package already has a painted background)
   const extra = Math.max(0, f.people - 1); const bgIncluded = f.pkg === 'full'; const bgOn = bgIncluded || f.bg;
+  const fee = portraitFees(P, f.pkg);
   const rows = [[`${t('الباقة')}: ${t(PK.find((x) => x[0] === f.pkg)[1])}`, P[f.pkg]]];
-  if (extra) rows.push([`${t('أشخاص إضافيون')} × ${extra}`, extra * P.person]);
-  if (f.bg && !bgIncluded) rows.push([t('خلفية مرسومة'), P.background]);
+  if (extra) rows.push([`${t('أشخاص إضافيون')} × ${extra}`, extra * fee.person]);
+  if (f.bg && !bgIncluded) rows.push([t('خلفية مرسومة'), fee.background]);
   const est = rows.reduce((a, r) => a + r[1], 0);
   const go = (e) => {
     e.preventDefault(); const er = {};
@@ -45,9 +46,12 @@ export default function Portraits() {
           {PK.map(([k, h, sub, li, c]) => (
             <div key={k} className="paper card stack"><div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ fontSize: 30 }}>{t(h)}</h3><span className={'pill ' + c}>{t('من')} {money(P[k])}</span></div>
               <div style={{ fontWeight: 700 }}>{t(sub)}</div>{li.map((x) => <div key={x} className="row" style={{ gap: 8, flexWrap: 'nowrap' }}><Icon n="check" s={18} c="#2F8A47" /><span style={{ fontWeight: 600 }}>{t(x)}</span></div>)}
+              <div className="small muted" style={{ marginTop: 'auto', fontWeight: 700, borderTop: '2px dashed rgba(38,50,79,.25)', paddingTop: 8 }}>
+                <div>{t('شخص إضافي: +₪60').replace('60', portraitFees(P, k).person)}</div>
+                {k !== 'full' && <div>{t('خلفية مرسومة: +₪30').replace('30', portraitFees(P, k).background)}</div>}</div>
               <a href="#order" className="btn yellow" onClick={() => setF((x) => ({ ...x, pkg: k }))}>{t('اختر هذه الباقة')}</a></div>))}
         </div>
-        <div className="row" style={{ gap: 8, marginTop: 14 }}>{[`${t('شخص إضافي: +₪60').replace('60', P.person)}`, `${t('خلفية مرسومة: +₪30').replace('30', P.background)}`, `${t('استعجال: +25%').replace('25', P.rushPct)}`, t('نسخة مطبوعة: حسب المقاس من صفحة المطبوعات')].map((x) => <span key={x} className="pill">{x}</span>)}</div></section>
+        <div className="row" style={{ gap: 8, marginTop: 14 }}>{[`${t('استعجال: +25%').replace('25', P.rushPct)}`, t('نسخة مطبوعة: حسب المقاس من صفحة المطبوعات')].map((x) => <span key={x} className="pill">{x}</span>)}</div></section>
       <section className="sec grid g4 keep2">
         {[['١', 'ترسل الصورة', 'ومعها وصف قصير وموعد التسليم.'], ['٢', 'أرسل لك سكتش', 'لتوافق عليه قبل التلوين.'], ['٣', 'التلوين والتسليم', 'أرسل لك الرسمة النهائية.'], ['٤', 'نسخة مطبوعة اختيارية', 'نختار المقاس ونرتّب التوصيل.']].map(([n, h, p]) => (
           <div key={n} className="paper card"><span className="pill yellow">{lang === 'en' ? n.replace('١', '1').replace('٢', '2').replace('٣', '3').replace('٤', '4') : n}</span><h3 style={{ fontSize: 22, marginTop: 8 }}>{t(h)}</h3><div className="muted" style={{ fontWeight: 600 }}>{t(p)}</div></div>))}
@@ -74,11 +78,11 @@ export default function Portraits() {
           <div className="stack" style={{ gap: 6 }}>
             <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><b>{t('عدد الأشخاص')}</b>
               <div className="step"><button type="button" aria-label={t('أقل')} onClick={() => setF({ ...f, people: Math.max(1, f.people - 1) })}>−</button><b aria-live="polite">{f.people}</b><button type="button" aria-label={t('أكثر')} onClick={() => setF({ ...f, people: Math.min(10, f.people + 1) })}>+</button></div></div>
-            <div className="small muted" style={{ fontWeight: 700 }}>{t('كل شخص إضافي')}: +{money(P.person)}</div>
+            <div className="small muted" style={{ fontWeight: 700 }}>{t('كل شخص إضافي')}: +{money(fee.person)}</div>
           </div>
           <label className="row" style={{ fontWeight: 800, gap: 10, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
             <input type="checkbox" checked={bgOn} disabled={bgIncluded} onChange={(e) => setF({ ...f, bg: e.target.checked })} style={{ width: 22, height: 22, marginTop: 2 }} />
-            <span>{t('أضف خلفية مرسومة')} {bgIncluded ? <span className="pill green">{t('مشمولة في هذه الباقة')}</span> : <span className="muted">(+{money(P.background)})</span>}</span></label>
+            <span>{t('أضف خلفية مرسومة')} {bgIncluded ? <span className="pill green">{t('مشمولة في هذه الباقة')}</span> : <span className="muted">(+{money(fee.background)})</span>}</span></label>
           <div className="stack" style={{ gap: 4, borderTop: '2px dashed rgba(38,50,79,.35)', paddingTop: 10 }}>
             {rows.map(([l, v]) => <div key={l} className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', fontWeight: 700 }}><span>{l}</span><span>{money(v)}</span></div>)}
             <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', marginTop: 6 }}><span style={{ fontWeight: 800, fontSize: 18 }}>{t('السعر النهائي')}</span><span className="price" aria-live="polite">{money(est)}</span></div>
