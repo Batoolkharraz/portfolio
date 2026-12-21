@@ -106,6 +106,25 @@ export function Art({ art, src, alt, box, className = '', style }) {
     </div>
   );
 }
+// A sideways row that holds as many drawings as there are: swipe or use the arrows
+export function Slider({ label, children }) {
+  const { t, lang } = useLang(); const ref = useRef(null); const [at, setAt] = useState({ start: true, end: true });
+  const measure = () => { const el = ref.current; if (!el) return; const x = Math.abs(el.scrollLeft); const start = x < 8; const end = x + el.clientWidth >= el.scrollWidth - 8; setAt((p) => (p.start === start && p.end === end ? p : { start, end })); };
+  useEffect(() => { measure(); window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); });
+  const go = (d) => { const el = ref.current; const rtl = getComputedStyle(el).direction === 'rtl'; el.scrollBy({ left: d * (rtl ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' }); };
+  const back = { flip: false, style: { transform: lang === 'en' ? undefined : 'scaleX(-1)' } };
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div className="row" style={{ justifyContent: 'flex-end', gap: 8, marginBottom: 8, display: at.start && at.end ? 'none' : 'flex' }}>
+        <button type="button" className="btn sm" aria-label={t('السابق')} disabled={at.start} onClick={() => go(-1)}><Icon n="arrow" s={18} {...back} /></button>
+        <button type="button" className="btn sm" aria-label={t('التالي')} disabled={at.end} onClick={() => go(1)}><Icon n="arrow" s={18} /></button>
+      </div>
+      <div ref={ref} role="region" aria-label={label} tabIndex={0} onScroll={measure}
+        style={{ display: 'flex', gap: 16, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '4px 4px 16px', scrollbarWidth: 'thin' }}>{children}</div>
+    </div>
+  );
+}
+
 // Picture that zooms in under the mouse (desktop) or on tap (phone). Press Enter to zoom with the keyboard.
 export function ZoomImage({ src, alt, maxHeight = 620, shape }) {
   const { t } = useLang(); const [z, setZ] = useState(null); // { x, y } in percent while zoomed

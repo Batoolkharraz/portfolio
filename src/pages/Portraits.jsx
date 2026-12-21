@@ -1,32 +1,13 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
-import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, PhoneField, Art } from '../components/ui.jsx';
+import { Hero, Field, ImageDrop, useSubmitRequest, NoOrders, PhoneField, Art, Slider } from '../components/ui.jsx';
 import { normalizePhone, DEFAULT_CC } from '../data/countries.js';
 import { useData, useConfig } from '../hooks.jsx';
 import { img } from '../data/cloudinary.js';
 import { isExample } from '../data/cats.js';
 
 const PK = [['face', 'وجه', 'وجه وكتفان', ['نسخة رقمية عالية الدقة', 'تعديل واحد بعد السكتش'], 'pink'], ['half', 'نصف جسم', 'من الرأس حتى الخصر', ['خلفية بسيطة بلون', 'تعديلان بعد السكتش'], 'yellow'], ['full', 'جسم كامل', 'الشخص كاملًا', ['خلفية مرسومة', 'تعديلان بعد السكتش'], 'green']];
-
-// Examples slider: as many drawings as you add, swipe or use the arrows
-function Slider({ label, children }) {
-  const { t, lang } = useLang(); const ref = useRef(null); const [at, setAt] = useState({ start: true, end: true });
-  const measure = () => { const el = ref.current; if (!el) return; const x = Math.abs(el.scrollLeft); setAt({ start: x < 8, end: x + el.clientWidth >= el.scrollWidth - 8 }); };
-  useEffect(() => { measure(); window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); });
-  const go = (d) => { const el = ref.current; const rtl = getComputedStyle(el).direction === 'rtl'; el.scrollBy({ left: d * (rtl ? -1 : 1) * el.clientWidth * 0.8, behavior: 'smooth' }); };
-  const back = { flip: false, style: { transform: lang === 'en' ? undefined : 'scaleX(-1)' } };
-  return (
-    <div style={{ marginTop: 16 }}>
-      <div className="row" style={{ justifyContent: 'flex-end', gap: 8, marginBottom: 8, display: at.start && at.end ? 'none' : 'flex' }}>
-        <button type="button" className="btn sm" aria-label={t('السابق')} disabled={at.start} onClick={() => go(-1)}><Icon n="arrow" s={18} {...back} /></button>
-        <button type="button" className="btn sm" aria-label={t('التالي')} disabled={at.end} onClick={() => go(1)}><Icon n="arrow" s={18} /></button>
-      </div>
-      <div ref={ref} role="region" aria-label={label} tabIndex={0} onScroll={measure}
-        style={{ display: 'flex', gap: 16, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '4px 4px 16px', scrollbarWidth: 'thin' }}>{children}</div>
-    </div>
-  );
-}
 
 export default function Portraits() {
   const { t, tx, lang } = useLang(); const { prices } = useConfig(); const P = prices.portrait;

@@ -18,8 +18,8 @@ export default function Shop() {
     <main className="wrap">
       <Hero title={t('المطبوعات')} text={t('رسوماتي مطبوعة بمقاسات تناسب البيت والمكتب والهدايا: من بطاقة صغيرة إلى بوستر كبير.')}
         actions={<a className="btn yellow" href="#sizes"><Icon n="tag" s={18} />{t('كيف أطلب؟')}</a>} />
-      <section id="sizes" className="sec paper card"><div className="row" style={{ justifyContent: 'space-between' }}><h2 className="h2" style={{ fontSize: 28 }}>{t('المقاسات')}</h2><span className="muted small" style={{ fontWeight: 700 }}>{t('أسعار افتراضية، تتغير من لوحة التحكم')}</span></div>
-        <div className="sizes" style={{ marginTop: 12 }}>{sizes.map((s) => <div key={s.id} className="size" style={{ cursor: 'default' }}><span>{tx(s.label)}</span><small>{tx(s.dims)}</small><b>{money(s.price)}</b></div>)}</div></section>
+      <section id="sizes" className="sec paper card"><h2 className="h2" style={{ fontSize: 28 }}>{t('المقاسات')}</h2>
+        <div className="sizes" style={{ marginTop: 12 }}>{sizes.map((s) => <div key={s.id} className="size" style={{ cursor: 'default' }}><span>{tx(s.label)}</span><small>{tx(s.dims)}</small></div>)}</div></section>
       <section className="sec"><div className="row" style={{ justifyContent: 'space-between' }}>
         <h2 className="h2">{t('اختر رسمة')}</h2>
         <div className="row">{[['all', 'الكل'], ...chips.map((c) => [c[0], c[1]])].map(([k, l]) => <button key={k} type="button" className={'chip' + (cat === k ? ' on' : '')} aria-pressed={cat === k} onClick={() => setCat(k)}>{t(l)}</button>)}

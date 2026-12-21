@@ -3,9 +3,24 @@ import { useLang } from '../i18n.jsx';
 import Icon from './Icon.jsx';
 import { img } from '../data/cloudinary.js';
 import { useWidth } from '../hooks.jsx';
+import { shapeOf } from '../data/cats.js';
+
+// width / height the pages are shown in: the chosen paper size, otherwise the shape most of the pictures have
+export function useShape(story, fallback = 0.78) {
+  const chosen = shapeOf(story);
+  const srcs = (story?.pages || []).map((p) => p.image).filter(Boolean);
+  const [auto, setAuto] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const read = (src) => new Promise((done) => { const im = new Image(); im.onload = () => done(im.naturalWidth / im.naturalHeight); im.onerror = () => done(null); im.src = img(src, 400); });
+    Promise.all(srcs.map(read)).then((all) => { const r = all.filter(Boolean).sort((a, b) => a - b); if (live) setAuto(r[Math.floor(r.length / 2)] || null); });
+    return () => { live = false; };
+  }, [srcs.join('|')]);
+  return chosen || auto || fallback;
+}
 
 const Page = ({ p, n, alt, style, w = 900 }) => p?.image
-  ? <img src={img(p.image, w)} alt={alt} draggable="false" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', ...style }} />
+  ? <img src={img(p.image, w)} alt={alt} draggable="false" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', background: '#fff', ...style }} />
   : <div className="ph" style={{ width: '100%', height: '100%', minHeight: 0, borderRadius: 0, border: 0, fontSize: 28, ...style }}>{n}</div>;
 const useKeys = (prev, next) => useEffect(() => {
   const f = (e) => { if (e.key === 'ArrowLeft') prev(); if (e.key === 'ArrowRight') next(); };
@@ -35,7 +50,9 @@ const label = (rtl, a, b) => (rtl ? a : b);
 export function Coverflow({ story, alt }) {
   const { tx, lang } = useLang(); const pages = story.pages; const { i, setI, next, prev, rtl } = useNav(pages.length);
   const { Fwd, Back } = NavBtns({ i, len: pages.length, prev, next, rtl });
-  const w = useWidth(); const pw = Math.min(360, w * 0.62), ph = pw * 1.28; const step = Math.max(60, pw * 0.42);
+  const w = useWidth(); const r = useShape(story); const wide = r > 1.2;
+  const pw = Math.min(wide ? Math.min(720, w * (w < 720 ? 0.84 : 0.68)) : Math.min(360, w * 0.62), 460 * r), ph = pw / r;
+  const step = wide ? Math.max(44, pw * 0.24) : Math.max(60, pw * 0.42);
   return (
     <div className="sv" style={{ background: 'linear-gradient(#26324F,#161D33)', borderRadius: 24, border: '2px solid #1F2842', padding: '36px 8px 22px', overflow: 'hidden', color: '#fff' }}>
       <div className="cover3d" style={{ position: 'relative', height: ph + 30, perspective: 1400 }}>
@@ -60,7 +77,7 @@ export function Coverflow({ story, alt }) {
 
 // 2. Flip book: a cover, then two-page spreads (one page at a time on phones)
 export function Flipbook({ story, alt }) {
-  const { lang } = useLang(); const rtl = lang !== 'en'; const w = useWidth(); const single = w < 720;
+  const { lang } = useLang(); const rtl = lang !== 'en'; const w = useWidth(); const r = useShape(story); const single = w < 720 || r > 1.2;
   const cover = story.cover ? { image: story.cover } : story.pages[0];
   const pages = [{ ...cover, cover: true }, ...story.pages.filter((p, k) => !(k === 0 && p.image === cover.image))];
   const spreads = single ? pages.map((p) => [p]) : [[pages[0]], ...Array.from({ length: Math.ceil((pages.length - 1) / 2) }, (_, k) => pages.slice(1 + k * 2, 3 + k * 2))];
@@ -68,8 +85,8 @@ export function Flipbook({ story, alt }) {
   const go = useCallback((d) => { if (flip) return; const n = s + d; if (n < 0 || n >= spreads.length) return; if (single || spreads[s].length < 2 || spreads[n].length < 2) { setS(n); return; } setFlip(d); setTimeout(() => { setS(n); setFlip(0); }, 520); }, [s, flip, spreads, single]);
   const fwd = () => go(1), back = () => go(-1);
   useKeys(rtl ? fwd : back, rtl ? back : fwd);
-  const cur = spreads[s]; const H = single ? Math.min(w - 40, 420) * 1.3 : Math.min(560, (Math.min(w, 1100) - 100) / 2 * 1.3);
-  const pw = single ? Math.min(w - 40, 420) : H / 1.3;
+  const cur = spreads[s] || spreads[spreads.length - 1];
+  const pw = Math.min(single ? Math.min(w - 46, r > 1.2 ? 900 : 420) : (Math.min(w, 1100) - 100) / 2, 560 * r); const H = pw / r;
   // in an RTL book the first page of a spread is on the right
   const order = single || cur.length < 2 ? cur : (rtl ? [cur[1], cur[0]] : cur);
   const leafCss = { position: 'absolute', top: 0, height: '100%', width: pw, transformStyle: 'preserve-3d', transition: 'transform .52s ease-in-out', zIndex: 5 };
@@ -98,7 +115,7 @@ export function Flipbook({ story, alt }) {
 
 // 3. Vertical strip
 export function Strip({ story, alt }) {
-  const { tx, lang } = useLang(); const ref = useRef(null); const [p, setP] = useState(0);
+  const { tx, lang } = useLang(); const ref = useRef(null); const [p, setP] = useState(0); const chosen = shapeOf(story);
   useEffect(() => {
     const f = () => { const r = ref.current?.getBoundingClientRect(); if (!r) return; const tot = r.height - window.innerHeight; setP(Math.max(0, Math.min(1, tot > 0 ? -r.top / tot : 0))); };
     f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f);
@@ -107,7 +124,7 @@ export function Strip({ story, alt }) {
     <div className="sv" style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
       <div ref={ref} style={{ flex: 1, maxWidth: 640, margin: '0 auto' }} className="stack">
         {story.pages.map((pg, k) => (
-          <figure key={k} style={{ margin: 0 }} className="paper"><div style={{ aspectRatio: pg.image ? undefined : '3/4' }}><Page p={pg} n={k + 1} alt={`${alt} ${k + 1}`} style={{ height: 'auto', borderRadius: 18 }} /></div>
+          <figure key={k} style={{ margin: 0 }} className="paper"><div style={{ aspectRatio: pg.image ? undefined : chosen || '3/4' }}><Page p={pg} n={k + 1} alt={`${alt} ${k + 1}`} style={{ height: 'auto', aspectRatio: pg.image ? chosen || undefined : undefined, borderRadius: 18 }} /></div>
             {tx(pg.text) && <figcaption style={{ padding: 12, fontWeight: 700 }}>{tx(pg.text)}</figcaption>}</figure>
         ))}
       </div>
@@ -149,14 +166,14 @@ export function Film({ story, alt }) {
 
 // 5. Scene board
 export function Grid({ story, alt }) {
-  const { tx, t, lang } = useLang(); const rtl = lang !== 'en'; const pages = story.pages; const [o, setO] = useState(-1);
+  const { tx, t, lang } = useLang(); const rtl = lang !== 'en'; const pages = story.pages; const [o, setO] = useState(-1); const r = useShape(story, 4 / 3);
   const close = () => setO(-1);
   useEffect(() => { if (o < 0) return; const f = (e) => { if (e.key === 'Escape') close(); const fw = (x) => Math.min(pages.length - 1, x + 1), bk = (x) => Math.max(0, x - 1); if (e.key === 'ArrowLeft') setO(rtl ? fw : bk); if (e.key === 'ArrowRight') setO(rtl ? bk : fw); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [o, pages.length, rtl]);
   return (
     <div className="sv">
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,190px),1fr))', gap: 14 }}>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(auto-fill,minmax(min(100%,${r > 1.2 ? 300 : 190}px),1fr))`, gap: 14 }}>
         {pages.map((p, k) => (
-          <button key={k} type="button" className="paper lift2" onClick={() => setO(k)} aria-label={`${alt} ${k + 1}`} style={{ padding: 0, overflow: 'hidden', cursor: 'zoom-in', position: 'relative', aspectRatio: '4/3', display: 'block' }}>
+          <button key={k} type="button" className="paper lift2" onClick={() => setO(k)} aria-label={`${alt} ${k + 1}`} style={{ padding: 0, overflow: 'hidden', cursor: 'zoom-in', position: 'relative', aspectRatio: r, display: 'block' }}>
             <Page p={p} n={k + 1} alt="" w={500} /><span className="pill yellow" style={{ position: 'absolute', top: 8, insetInlineStart: 8 }}>{k + 1}</span></button>))}
       </div>
       {o >= 0 && (

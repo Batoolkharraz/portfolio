@@ -7,6 +7,8 @@ import { getStore } from '../data/index.js';
 import { uploadImage, img } from '../data/cloudinary.js';
 import { PageHead, Bi, Toggle, ImageField, Confirm, Lbl, useSave } from './adminui.jsx';
 import { STYLES } from '../pages/Stories.jsx';
+import { useShape } from '../components/Viewers.jsx';
+import { PAPERS } from '../data/cats.js';
 
 const STYLE_LIST = [['coverflow', 'مروحة ثلاثية الأبعاد', '3D fan'], ['flipbook', 'كتاب يتقلّب', 'Flip book'], ['strip', 'شريط طولي', 'Vertical strip'], ['film', 'شاشة سينما', 'Cinema screen'], ['grid', 'لوحة المشاهد', 'Scene board']];
 const SHOTS = [['', '—', '—'], ['wide', 'لقطة واسعة', 'Wide'], ['medium', 'لقطة متوسطة', 'Medium'], ['close', 'لقطة قريبة', 'Close-up']];
@@ -21,7 +23,7 @@ export function Stories() {
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: 14 }}>
         {(data || []).map((s) => (
           <div key={s.id} className="card stack" style={{ padding: 10, gap: 8 }}>
-            <img src={img(s.cover, 400)} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', borderRadius: 10, background: '#eee' }} />
+            <img src={img(s.cover, 400)} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'contain', borderRadius: 10, background: '#eee' }} />
             <b>{tx(s.title) || '—'}</b>
             <div className="row" style={{ gap: 4 }}><span className={'pill ' + (s.visible === false ? '' : 'green')}>{s.visible === false ? T('مسودة', 'Draft') : T('منشورة', 'Published')}</span><span className="pill sky">{(STYLE_LIST.find((x) => x[0] === s.display) || STYLE_LIST[0])[lang === 'en' ? 2 : 1]}</span><span className="pill">{s.pages?.length || 0} {T('صفحة', 'pages')}</span></div>
             <div className="row" style={{ gap: 6 }}>
@@ -38,6 +40,7 @@ export function Stories() {
 export function StoryEdit() {
   const { id } = useParams(); const nav = useNavigate(); const { T, lang } = useLang(); const [msg, run] = useSave();
   const [s, setS] = useState(null); const [n, setN] = useState(0); const [bulk, setBulk] = useState('');
+  const auto = useShape(s && { pages: s.pages });
   useEffect(() => { (async () => {
     if (id === 'new') { const x = { title: { ar: '', en: '' }, blurb: { ar: '', en: '' }, kind: 'story', display: 'coverflow', dir: 'rtl', cover: '', visible: false, pages: [emptyPage(), emptyPage(), emptyPage()] }; setS(x); setN(3); return; }
     const st = await getStore(); const x = await st.stories.get(id); setS(x); setN(x?.pages?.length || 0);
@@ -70,7 +73,7 @@ export function StoryEdit() {
       <div role="status" style={{ fontWeight: 800, minHeight: 22 }}>{msg}</div>
       <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('المعلومات', 'Details')}</h2>
         <div className="row" style={{ alignItems: 'flex-start', gap: 18 }}>
-          <ImageField value={s.cover} onChange={(v) => set('cover', v)} label={T('الغلاف', 'Cover')} w={150} h={190} />
+          <ImageField value={s.cover} onChange={(v) => set('cover', v)} label={T('الغلاف', 'Cover')} w={150} h={190} fit="contain" />
           <div className="stack" style={{ flex: 1, minWidth: 260 }}>
             <Bi label={T('العنوان', 'Title')} value={s.title} onChange={(v) => set('title', v)} />
             <Bi label={T('وصف قصير', 'Short description')} value={s.blurb} onChange={(v) => set('blurb', v)} area />
@@ -80,6 +83,12 @@ export function StoryEdit() {
           <Lbl label={T('النوع', 'Type')}><select className="in" value={s.kind} onChange={(e) => set('kind', e.target.value)}><option value="story">{T('قصة', 'Story')}</option><option value="storyboard">{T('ستوريبورد', 'Storyboard')}</option></select></Lbl>
           <Lbl label={T('اتجاه القراءة', 'Reading direction')}><select className="in" value={s.dir} onChange={(e) => set('dir', e.target.value)}><option value="rtl">{T('من اليمين إلى اليسار', 'Right to left')}</option><option value="ltr">{T('من اليسار إلى اليمين', 'Left to right')}</option></select></Lbl>
           <Lbl label={T('عدد الصفحات / المشاهد', 'Number of pages / scenes')}><input className="in" type="number" min="1" max="60" dir="ltr" value={n} onChange={(e) => setN(e.target.value)} onBlur={(e) => resize(e.target.value)} /></Lbl>
+        </div>
+        <div className="grid g3" style={{ alignItems: 'end' }}>
+          <Lbl label={T('مقاس الصفحات', 'Page size')} hint={T('تظهر الصفحات كاملة. لا يُقص منها شيء.', 'Pages are shown whole. Nothing gets cut.')}>
+            <select className="in" value={s.paper || ''} onChange={(e) => setS((x) => ({ ...x, paper: e.target.value, orient: x.orient || (auto > 1 ? 'landscape' : 'portrait') }))}><option value="">{T('تلقائي (حسب الصور)', 'Automatic (from the pictures)')}</option>{PAPERS.map(([k, ar, en]) => <option key={k} value={k}>{T(ar, en)}</option>)}<option value="custom">{T('مقاس آخر', 'Other size')}</option></select></Lbl>
+          {s.paper && s.paper !== 'square' && s.paper !== 'custom' && <div className="row" role="group" aria-label={T('الاتجاه', 'Orientation')}>{[['portrait', 'طولي', 'Portrait'], ['landscape', 'عرضي', 'Landscape']].map(([k, ar, en]) => <button key={k} type="button" className={'chip' + ((s.orient || 'portrait') === k ? ' on' : '')} aria-pressed={(s.orient || 'portrait') === k} onClick={() => set('orient', k)}>{T(ar, en)}</button>)}</div>}
+          {s.paper === 'custom' && [['paperW', 'العرض (سم)', 'Width (cm)'], ['paperH', 'الارتفاع (سم)', 'Height (cm)']].map(([k, ar, en]) => <Lbl key={k} label={T(ar, en)}><input className="in" type="number" min="1" inputMode="decimal" dir="ltr" value={s[k] ?? ''} onChange={(e) => set(k, e.target.value)} /></Lbl>)}
         </div>
       </section>
       <section className="card stack"><h2 style={{ margin: 0, fontSize: 22 }}>{T('طريقة العرض في الموقع', 'How it is shown on the site')}</h2>
@@ -93,7 +102,7 @@ export function StoryEdit() {
         {s.pages.map((p, i) => (
           <div key={i} className="card" style={{ background: '#FFFDF6', padding: 12 }}>
             <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
-              <div className="stack" style={{ alignItems: 'center', gap: 4 }}><b>{i + 1}</b><ImageField value={p.image} onChange={(v) => setPage(i, { image: v })} w={130} h={100} /></div>
+              <div className="stack" style={{ alignItems: 'center', gap: 4 }}><b>{i + 1}</b><ImageField value={p.image} onChange={(v) => setPage(i, { image: v })} w={130} h={100} fit="contain" /></div>
               <div className="stack" style={{ flex: 1, minWidth: 240 }}>
                 <Bi label={timed ? T('نص المشهد', 'Scene text') : T('نص الصفحة (اختياري)', 'Page text (optional)')} value={p.text} onChange={(v) => setPage(i, { text: v })} />
                 {timed && <div className="grid g2"><Lbl label={T('نوع اللقطة', 'Shot type')}><select className="in" value={p.shot || ''} onChange={(e) => setPage(i, { shot: e.target.value })}>{SHOTS.map(([k, ar, en]) => <option key={k} value={k}>{T(ar, en)}</option>)}</select></Lbl>

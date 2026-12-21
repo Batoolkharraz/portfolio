@@ -18,7 +18,7 @@ export default function Stories() {
       <div className="grid g3 sec" style={{ marginTop: 24 }}>
         {list.map((s) => (
           <L key={s.id} to={`/stories/${s.id}`} className="paper stack lift2" style={{ overflow: 'hidden', gap: 0, textDecoration: 'none' }}>
-            <div style={{ position: 'relative' }}><img src={img(s.cover, 700)} alt={tx(s.title)} loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', display: 'block', borderBottom: 'var(--line)' }} />
+            <div style={{ position: 'relative' }}><img src={img(s.cover, 700)} alt={tx(s.title)} loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'contain', background: '#F1E6D6', display: 'block', borderBottom: 'var(--line)' }} />
               <span className="pill pink" style={{ position: 'absolute', top: 10, insetInlineStart: 10 }}>{s.kind === 'storyboard' ? t('ستوريبورد') : t('قصة')}</span>
               {s.example && <span className="pill" style={{ position: 'absolute', top: 10, insetInlineEnd: 10 }}>{t('مثال على الأسلوب')}</span>}</div>
             <div style={{ padding: 16, flex: 1 }} className="stack"><h2 className="h2" style={{ fontSize: 28 }}>{tx(s.title)}</h2><div className="muted" style={{ fontWeight: 600 }}>{tx(s.blurb)}</div>

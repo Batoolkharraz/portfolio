@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useLang, L, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
-import { ZoomImage, Art } from '../components/ui.jsx';
+import { ZoomImage, Art, Slider } from '../components/ui.jsx';
 import { useData, useConfig, useCart, printPrice, sizeArea, customPrice, TEXT_FROM, CUSTOM_MIN, CUSTOM_MAX } from '../hooks.jsx';
 import { img } from '../data/cloudinary.js';
 import { catAr, shapeOf } from '../data/cats.js';
@@ -28,7 +28,7 @@ export default function Print() {
     if (isCustom && !validCustom) return;
     cart.add({ artId: a.id, title: a.title, image: a.image, sizeId: size.id, size: size.label, dims: size.dims, price: unit, qty, custom: isCustom, note: canText ? note.trim() : '' }); setAdded(true);
   };
-  const others = (all.data || []).filter((x) => x.id !== a.id && x.visible !== false && x.sellAsPrint !== false).slice(0, 5);
+  const others = (all.data || []).filter((x) => x.id !== a.id && x.visible !== false && x.sellAsPrint !== false);
   return (
     <main className="wrap page">
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 30, alignItems: 'start' }}>
@@ -65,9 +65,9 @@ export default function Print() {
         </div>
       </div>
       <section className="sec"><h2 className="h2">{t('رسمات أخرى')}</h2>
-        <div className="grid g4 keep2" style={{ marginTop: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>
-          {others.map((o) => <L key={o.id} to={`/shop/${o.id}`} className="paper lift2" style={{ overflow: 'hidden', display: 'block' }}><Art art={o} box={1} src={img(o.image, 400)} alt={tx(o.title)} /></L>)}
-        </div></section>
+        <Slider key={a.id} label={t('رسمات أخرى')}>
+          {others.map((o) => <L key={o.id} to={`/shop/${o.id}`} className="paper lift2" style={{ flex: '0 0 clamp(150px, 22%, 230px)', scrollSnapAlign: 'start', overflow: 'hidden', display: 'block' }}><Art art={o} box={1} src={img(o.image, 400)} alt={tx(o.title)} /></L>)}
+        </Slider></section>
     </main>
   );
 }
