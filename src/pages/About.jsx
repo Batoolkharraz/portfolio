@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx';
 import { Hero, Heading } from '../components/ui.jsx';
 import { useConfig } from '../hooks.jsx';
 
-const WHAT = [['brush', 'بورتريه', 'أرسم صورتك أو صورة من تحبين بأسلوبي.', '/portraits'], ['frame', 'مطبوعات', 'رسوماتي بمقاسات من فوتوكارد إلى بوستر كبير.', '/shop'],
+const WHAT = [['brush', 'بورتريه', 'أرسم صورتك أو صورة من تحب بأسلوبي.', '/portraits'], ['frame', 'مطبوعات', 'رسوماتي بمقاسات من فوتوكارد إلى بوستر كبير.', '/shop'],
   ['layers', 'تصميم جرافيك', 'دعوات وبوسترات وهويات، وفيها رسوماتي.', '/graphic-design'], ['code', 'مواقع وتطبيقات', 'مواقع صغيرة ومتوسطة وتطبيقات Flutter.', '/tech'],
   ['game', 'ألعاب', 'ألعاب صنعتها وروابط لعبها.', '/games']];
 const TL = [['نوفمبر 2024 – الآن', 'مطوّرة Full Stack · MaxFlow', 'تطبيقات Flutter، تطبيق مخزون ومتجر إلكتروني، تكامل Google Wallet، وقيادة فريق ERP صغير.'],
@@ -19,10 +19,10 @@ export default function About() {
       <Hero title={t('أهلًا، أنا [اسمك]').replace('[اسمك]', tx(settings.displayName))}
         text={t('مهندسة حاسوب من نابلس. في النهار أبني تطبيقات ومواقع، وفي الليل أرسم بورتريه وقصصًا وأصمّم. هذا الموقع يجمع كل ما أعمله في مكان واحد.')}
         actions={<>
-          {settings.cvUrl ? <a className="btn yellow" href={settings.cvUrl} download><Icon n="download" s={18} />{t('حمّلي سيرتي الذاتية')}</a>
-            : <span className="btn yellow" aria-disabled="true" style={{ opacity: .6 }}><Icon n="download" s={18} />{t('حمّلي سيرتي الذاتية')}</span>}
-          <L className="btn pink" to="/portraits"><Icon n="brush" s={18} />{t('اطلبي بورتريه')}</L>
-          <a className="btn" href="#contact"><Icon n="chat" s={18} />{t('تواصلي معي')}</a></>}
+          {settings.cvUrl ? <a className="btn yellow" href={settings.cvUrl} download><Icon n="download" s={18} />{t('حمّل سيرتي الذاتية')}</a>
+            : <span className="btn yellow" aria-disabled="true" style={{ opacity: .6 }}><Icon n="download" s={18} />{t('حمّل سيرتي الذاتية')}</span>}
+          <L className="btn pink" to="/portraits"><Icon n="brush" s={18} />{t('اطلب بورتريه')}</L>
+          <a className="btn" href="#contact"><Icon n="chat" s={18} />{t('تواصل معي')}</a></>}
         art={<div className="paper about-card">
           <div className="ph about-photo">{settings.photo ? <img src={settings.photo} alt="" /> : t('صورتك هنا')}</div>
           <div className="about-info">
@@ -57,8 +57,8 @@ export default function About() {
         </div></section>
 
       <section id="contact" className="sec paper card" style={{ background: 'linear-gradient(#FFE9A8,#FFD76A)', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-        <div style={{ flex: 1, minWidth: 240 }}><h2 className="h2">{t('تحبين نعمل شيئًا معًا؟')}</h2><div style={{ fontWeight: 700 }}>{t('اختاري ما يناسبك: اطلبي من الموقع مباشرة، أو راسليني.')}</div></div>
-        <div className="row"><L className="btn pink" to="/portraits">{t('اطلبي بورتريه')}</L><L className="btn" to="/graphic-design">{t('اطلبي تصميمًا')}</L><L className="btn" to="/tech">{t('اطلبي موقعًا')}</L></div>
+        <div style={{ flex: 1, minWidth: 240 }}><h2 className="h2">{t('تحب نعمل شيئًا معًا؟')}</h2><div style={{ fontWeight: 700 }}>{t('اختر ما يناسبك: اطلب من الموقع مباشرة، أو راسلني.')}</div></div>
+        <div className="row"><L className="btn pink" to="/portraits">{t('اطلب بورتريه')}</L><L className="btn" to="/graphic-design">{t('اطلب تصميمًا')}</L><L className="btn" to="/tech">{t('اطلب موقعًا')}</L></div>
       </section>
     </main>
   );

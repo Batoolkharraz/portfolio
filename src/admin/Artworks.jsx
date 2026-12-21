@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
 import { useData, useConfig } from '../hooks.jsx';
 import { getStore } from '../data/index.js';
 import { uploadImage, img } from '../data/cloudinary.js';
-import { CATS, catOf, catAr, catEn, isExample } from '../data/cats.js';
+import { CATS, catOf, catAr, catEn, isExample, PAPERS } from '../data/cats.js';
+import { Art } from '../components/ui.jsx';
 import { PageHead, Bi, Toggle, ImageField, Confirm, Lbl, useSave } from './adminui.jsx';
 
 const blank = () => ({ title: { ar: '', en: '' }, category: 'drawing', image: '', visible: true, sellAsPrint: true, prices: {} });
@@ -12,6 +13,13 @@ const blank = () => ({ title: { ar: '', en: '' }, category: 'drawing', image: ''
 function Editor({ item, onClose }) {
   const { T } = useLang(); const { prices } = useConfig(); const [a, setA] = useState({ ...item, category: catOf(item), example: isExample(item) }); const [msg, run] = useSave();
   const set = (k, v) => setA((x) => ({ ...x, [k]: v }));
+  // portrait or landscape starts from the picture itself; it can be changed below
+  useEffect(() => {
+    if (!a.image) return;
+    const im = new Image();
+    im.onload = () => setA((x) => (x.orient ? x : { ...x, orient: im.naturalWidth > im.naturalHeight ? 'landscape' : 'portrait' }));
+    im.src = img(a.image, 300);
+  }, [a.image]);
   const save = () => run(async () => {
     if (!a.image) throw new Error('image'); if (!a.title.ar && !a.title.en) throw new Error('title');
     const st = await getStore(); const clean = { ...a, prices: Object.fromEntries(Object.entries(a.prices || {}).filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, Number(v)])) };
@@ -20,10 +28,15 @@ function Editor({ item, onClose }) {
   return (
     <div className="card stack" role="dialog" aria-label={T('رسمة', 'Drawing')} style={{ gap: 14 }}>
       <div className="row" style={{ alignItems: 'flex-start', gap: 18 }}>
-        <ImageField value={a.image} onChange={(v) => set('image', v)} label={T('الصورة', 'Image')} w={170} h={210} />
+        <ImageField value={a.image} onChange={(v) => setA((x) => ({ ...x, image: v, orient: '' }))} label={T('الصورة', 'Image')} w={170} h={210} fit="contain" />
         <div className="stack" style={{ flex: 1, minWidth: 260 }}>
           <Bi label={T('العنوان', 'Title')} value={a.title} onChange={(v) => set('title', v)} />
           <Lbl label={T('النوع', 'Category')}><select className="in" value={catOf(a)} onChange={(e) => set('category', e.target.value)}>{CATS.map(([k, ar, en]) => <option key={k} value={k}>{T(ar, en)}</option>)}</select></Lbl>
+          <Lbl label={T('مقاس الورقة', 'Paper size')} hint={T('اختاري المقاس حتى تظهر الرسمة بشكلها الحقيقي. لا يُقص منها شيء.', 'The site shows the drawing in this shape. Nothing gets cut.')}>
+            <select className="in" value={a.paper || ''} onChange={(e) => set('paper', e.target.value)}><option value="">{T('تلقائي (حسب الصورة)', 'Automatic (from the picture)')}</option>{PAPERS.map(([k, ar, en]) => <option key={k} value={k}>{T(ar, en)}</option>)}<option value="custom">{T('مقاس آخر', 'Other size')}</option></select></Lbl>
+          {a.paper && a.paper !== 'square' && a.paper !== 'custom' && <div className="row" role="group" aria-label={T('الاتجاه', 'Orientation')}>{[['portrait', 'طولي', 'Portrait'], ['landscape', 'عرضي', 'Landscape']].map(([k, ar, en]) => <button key={k} type="button" className={'chip' + ((a.orient || 'portrait') === k ? ' on' : '')} aria-pressed={(a.orient || 'portrait') === k} onClick={() => set('orient', k)}>{T(ar, en)}</button>)}</div>}
+          {a.paper === 'custom' && <div className="grid g2" style={{ gap: 10 }}>{[['paperW', 'العرض (سم)', 'Width (cm)'], ['paperH', 'الارتفاع (سم)', 'Height (cm)']].map(([k, ar, en]) => <Lbl key={k} label={T(ar, en)}><input className="in" type="number" min="1" inputMode="decimal" dir="ltr" value={a[k] ?? ''} onChange={(e) => set(k, e.target.value)} /></Lbl>)}</div>}
+          {a.paper && a.image && <div style={{ maxWidth: 220 }}><Art art={a} src={img(a.image, 300)} alt={T('معاينة', 'Preview')} style={{ border: 'var(--line)', borderRadius: 8 }} /></div>}
           <Toggle label={T('مثال في صفحة البورتريه', 'Example on the portrait page')} checked={!!a.example} onChange={(v) => set('example', v)} />
           <Toggle label={T('تظهر في الموقع', 'Show on the site')} checked={a.visible !== false} onChange={(v) => set('visible', v)} />
           <Toggle label={T('تُباع كمطبوعة', 'Sell as a print')} checked={a.sellAsPrint !== false} onChange={(v) => set('sellAsPrint', v)} />
@@ -58,7 +71,7 @@ export default function Artworks() {
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,200px),1fr))', gap: 14 }}>
         {list.map((a) => (
           <div key={a.id} className="card stack" style={{ padding: 10, gap: 8, opacity: a.visible === false ? .55 : 1 }}>
-            <img src={img(a.image, 400)} alt={tx(a.title)} loading="lazy" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', borderRadius: 10 }} />
+            <Art art={a} box={4 / 5} src={img(a.image, 400)} alt={tx(a.title)} style={{ borderRadius: 10 }} />
             <b style={{ fontSize: 15 }}>{tx(a.title) || '—'}</b>
             <div className="row" style={{ gap: 4 }}><span className="pill">{T(catAr(a), catEn(a))}</span>{a.sellAsPrint === false && <span className="pill">{T('غير معروضة للبيع', 'Not for sale')}</span>}{a.visible === false && <span className="pill">{T('مخفية', 'Hidden')}</span>}</div>
             <div className="row" style={{ gap: 6 }}>

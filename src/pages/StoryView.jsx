@@ -19,7 +19,7 @@ export default function StoryView() {
         <div className="txt"><h1 className="h1" style={{ fontSize: 'clamp(34px,5vw,56px)' }}>{title}</h1>
           <div className="row" style={{ marginTop: 8 }}><span className="pill yellow">{s.kind === 'storyboard' ? t('ستوريبورد') : t('قصة')}</span><span className="pill">{pagesLabel(lang, s.pages.length)}</span><span className="pill sky">{t(STYLES[s.display]?.[0] || 'مروحة ثلاثية الأبعاد')}</span></div>
           <p style={{ fontWeight: 700, margin: '10px 0 0' }}>{tx(s.blurb)}</p></div>
-        <div className="row"><L className="btn pink" to="/shop"><Icon n="frame" s={18} />{t('اطلبي رسمة منها')}</L><button type="button" className="btn" onClick={share}><Icon n="link" s={18} />{t('مشاركة')}</button></div>
+        <div className="row"><L className="btn pink" to="/shop"><Icon n="frame" s={18} />{t('اطلب رسمة منها')}</L><button type="button" className="btn" onClick={share}><Icon n="link" s={18} />{t('مشاركة')}</button></div>
       </div>
       <V story={s} alt={title} />
     </main>

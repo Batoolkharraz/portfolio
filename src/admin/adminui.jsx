@@ -31,7 +31,7 @@ export function Toggle({ label, checked, onChange }) {
   return <label className="row" style={{ gap: 10, fontWeight: 700, flexWrap: 'nowrap' }}><input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} style={{ width: 22, height: 22 }} />{label}</label>;
 }
 // Upload one image (Cloudinary or demo data URL)
-export function ImageField({ value, onChange, label, w = 120, h = 120 }) {
+export function ImageField({ value, onChange, label, w = 120, h = 120, fit = 'cover' }) {
   const { T } = useLang(); const ref = useRef(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const pick = async (f) => { if (!f) return; setBusy(true); setErr(''); try { onChange(await uploadImage(f, 'admin')); } catch { setErr(T('تعذّر الرفع', 'Upload failed')); } setBusy(false); };
   return (
@@ -39,7 +39,7 @@ export function ImageField({ value, onChange, label, w = 120, h = 120 }) {
       {label && <b>{label}</b>}
       <div role="button" tabIndex={0} onClick={() => ref.current.click()} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && ref.current.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]); }}
         style={{ width: w, height: h, border: '2px dashed rgba(38,50,79,.5)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', overflow: 'hidden', background: '#FFFDF6', textAlign: 'center', padding: 4, fontSize: 13, fontWeight: 700 }}>
-        {value ? <img src={img(value, 300)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span><Icon n="upload" s={22} /><br />{busy ? '…' : T('ارفعي صورة', 'Upload')}</span>}
+        {value ? <img src={img(value, 300)} alt="" style={{ width: '100%', height: '100%', objectFit: fit }} /> : <span><Icon n="upload" s={22} /><br />{busy ? '…' : T('ارفعي صورة', 'Upload')}</span>}
         <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files[0]); e.target.value = ''; }} aria-label={label || T('ارفعي صورة', 'Upload')} />
       </div>
       {err && <span className="err" role="alert">{err}</span>}

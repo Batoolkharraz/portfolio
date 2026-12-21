@@ -6,7 +6,7 @@ import { useConfig } from '../hooks.jsx';
 
 const PKGS = [
   ['موقع تعريفي', 'صفحة أو عدة صفحات تعرّف بك وبعملك.', ['تصميم يناسب هويتك', 'يعمل على الموبايل والكمبيوتر', 'نموذج تواصل']],
-  ['موقع عرض المنتجات', 'كل منتج بصورته وسعره، وتضيفين أنتِ الجديد بنفسك.', ['لوحة تحكم لإضافة المنتجات', 'تصنيفات وبحث', 'أسعار قابلة للتعديل']],
+  ['موقع عرض المنتجات', 'كل منتج بصورته وسعره، وتضيف أنت الجديد بنفسك.', ['لوحة تحكم لإضافة المنتجات', 'تصنيفات وبحث', 'أسعار قابلة للتعديل']],
   ['موقع يستقبل الطلبات', 'الزبون يختار ويطلب، وتصلك الطلبات في لوحة واحدة.', ['سلة وطلب، والدفع نقدًا عند الاستلام', 'إدارة حالة الطلب', 'إشعار بالطلبات الجديدة']],
 ];
 const OTHER = [['Marham', 'مشروع التخرج.', ['Flutter', 'Node.js', 'MongoDB', 'PayPal'], 'pink'], ['CommuniCrafty', 'الخادم لمنصة تجمع الحرفيين والفنانين.', ['Node.js', 'الخادم'], 'green'],
@@ -18,7 +18,7 @@ export default function Tech() {
   return (
     <main className="wrap">
       <Hero title={t('أبني مواقع وتطبيقات')} text={t('مواقع صغيرة ومتوسطة تعرض منتجاتك وأسعارها وتستقبل الطلبات، وتطبيقات Flutter كاملة. أنا مطوّرة Full Stack.')}
-        actions={<><a className="btn pink" href="#quote"><Icon n="code" s={18} />{t('اطلبي عرض سعر')}</a><a className="btn" href="#apps"><Icon n="eye" s={18} />{t('تطبيقاتي')}</a><L className="btn yellow" to="/it"><Icon n="list" s={18} />{t('خبرتي في الـ IT')}</L></>}
+        actions={<><a className="btn pink" href="#quote"><Icon n="code" s={18} />{t('اطلب عرض سعر')}</a><a className="btn" href="#apps"><Icon n="eye" s={18} />{t('تطبيقاتي')}</a><L className="btn yellow" to="/it"><Icon n="list" s={18} />{t('خبرتي في الـ IT')}</L></>}
         art={<pre dir="ltr" style={{ margin: 0, width: 250, padding: '30px 18px 18px', borderRadius: 16, background: '#1F2842', color: '#CFE6FF', border: '2px solid #26324F', fontSize: 14, lineHeight: 1.6, position: 'relative', boxShadow: 'var(--shadow)' }}>
           <span style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 22, background: '#F4A3B5', borderRadius: '14px 14px 0 0' }} />
           <span style={{ color: '#FFD76A' }}>const</span> site = {'{'}{'\n'}{'  '}orders: <span style={{ color: '#BFE8B8' }}>true</span>,{'\n'}{'  '}items: <span style={{ color: '#F9B3C4' }}>"with prices"</span>,{'\n'}{'  '}mobile: <span style={{ color: '#F9B3C4' }}>"first"</span>{'\n'}{'}'}</pre>} />
@@ -45,11 +45,11 @@ export default function Tech() {
           {OTHER.map(([h, p, tags, c]) => <div key={h} className="paper card stack"><div className="ph" style={{ minHeight: 96 }}>{t('صورة التطبيق')}</div><h3>{h}</h3><div className="muted" style={{ fontWeight: 600 }}>{t(p)}</div><div className="row" style={{ gap: 6 }}>{tags.map((x) => <span key={x} className={'pill ' + c}>{t(x)}</span>)}</div></div>)}
         </div></section>
       <section className="sec paper card" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center', background: 'linear-gradient(#FFF1C9,#FFE189)' }}>
-        <Icon n="list" s={36} /><div style={{ flex: 1, minWidth: 220 }}><b style={{ fontFamily: 'var(--display)', fontSize: 26 }}>{t('وخبرتي في الـ IT؟')}</b><div style={{ fontWeight: 700 }}>{t('ERPNext، دعم فني، وبناء أنظمة داخلية للشركات. اضغطي لترى تذاكر الدعم بشكل مرح.')}</div></div>
-        <L className="btn yellow" to="/it"><Icon n="arrow" s={18} />{t('شاهدي خبرتي')}</L></section>
+        <Icon n="list" s={36} /><div style={{ flex: 1, minWidth: 220 }}><b style={{ fontFamily: 'var(--display)', fontSize: 26 }}>{t('وخبرتي في الـ IT؟')}</b><div style={{ fontWeight: 700 }}>{t('ERPNext، دعم فني، وبناء أنظمة داخلية للشركات. اضغط لترى تذاكر الدعم بشكل مرح.')}</div></div>
+        <L className="btn yellow" to="/it"><Icon n="arrow" s={18} />{t('شاهد خبرتي')}</L></section>
       <section id="quote" className="sec grid" style={{ gridTemplateColumns: 'minmax(0,1fr)', gap: 18 }}>
-        <QuoteForm type="tech" flag="acceptingDesign" title={t('اطلبي عرض سعر لموقع أو تطبيق')} typeLabel={t('ماذا تحتاجين؟')} options={['موقع تعريفي', 'موقع عرض منتجات', 'موقع يستقبل طلبات', 'تطبيق موبايل', 'لا أعرف بعد']} descPlaceholder={t('ما نشاطك؟ ماذا تريدين أن يفعل الموقع؟')} />
-        <div className="note"><h3 style={{ fontSize: 22 }}>{t('كيف نتفق على السعر؟')}</h3><div style={{ fontWeight: 700, marginTop: 6 }}>{t('أقرأ طلبك، ثم أرد عليكِ بما يلزم وبسعر واضح قبل أن نبدأ. لا التزام قبل أن نتفق.')}</div></div>
+        <QuoteForm type="tech" flag="acceptingDesign" title={t('اطلب عرض سعر لموقع أو تطبيق')} typeLabel={t('ماذا تحتاج؟')} options={['موقع تعريفي', 'موقع عرض منتجات', 'موقع يستقبل طلبات', 'تطبيق موبايل', 'لا أعرف بعد']} descPlaceholder={t('ما نشاطك؟ ماذا تريد أن يفعل الموقع؟')} />
+        <div className="note"><h3 style={{ fontSize: 22 }}>{t('كيف نتفق على السعر؟')}</h3><div style={{ fontWeight: 700, marginTop: 6 }}>{t('أقرأ طلبك، ثم أرد عليك بما يلزم وبسعر واضح قبل أن نبدأ. لا التزام قبل أن نتفق.')}</div></div>
       </section>
     </main>
   );

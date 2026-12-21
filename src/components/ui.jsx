@@ -6,6 +6,7 @@ import { uploadImage } from '../data/cloudinary.js';
 import { COUNTRIES } from '../data/countries.js';
 import { getStore } from '../data/index.js';
 import { useConfig } from '../hooks.jsx';
+import { shapeOf } from '../data/cats.js';
 
 export function Heading({ children, tag: Tag = 'h1', size = 'h1', color }) {
   return (<div><Tag className={size}>{children}</Tag><Squiggle color={color} /></div>);
@@ -32,7 +33,7 @@ export function ImageDrop({ label, hint, value, onChange, max = 5, kind = 'custo
       const out = [];
       for (const f of Array.from(files).slice(0, max - value.length)) { if (f.type.startsWith('image/')) out.push(await uploadImage(f, kind)); }
       onChange([...value, ...out].slice(0, max));
-    } catch { setErr(t('تعذّر رفع الصورة. جرّبي صورة أصغر.')); }
+    } catch { setErr(t('تعذّر رفع الصورة. جرّب صورة أصغر.')); }
     setBusy(false);
   };
   return (
@@ -76,7 +77,7 @@ export function useSubmitRequest(type) {
 export function NoOrders({ flag }) {
   const { t } = useLang(); const { settings } = useConfig();
   if (settings[flag] !== false) return null;
-  return <div className="note" role="status" style={{ marginBottom: 14 }}>{t('الطلبات متوقفة مؤقتًا. جرّبي لاحقًا.')}</div>;
+  return <div className="note" role="status" style={{ marginBottom: 14 }}>{t('الطلبات متوقفة مؤقتًا. جرّب لاحقًا.')}</div>;
 }
 export const Ph = ({ children, h = 160, style }) => <div className="ph" style={{ minHeight: h, ...style }}>{children}</div>;
 // WhatsApp number with a country code selector. `cc` is the chosen code, `value` what she typed (no need for the 0 or the +).
@@ -93,8 +94,20 @@ export function PhoneField({ label, cc, onCc, value, onChange, error, allowEmail
     </div>
   );
 }
+// A drawing shown whole, never cut. With a paper size it has that shape; without one it keeps the picture's own.
+// box = shape of a fixed tile the drawing is fitted into; without box it takes the full width.
+export function Art({ art, src, alt, box, className = '', style }) {
+  const r = shapeOf(art);
+  if (!box) return <img src={src} alt={alt} loading="lazy" className={className} style={{ display: 'block', width: '100%', ...(r ? { aspectRatio: r, objectFit: 'contain', background: '#fff' } : null), ...style }} />;
+  const side = r > box ? 'width' : 'height';
+  return (
+    <div className={'art-tile ' + className} style={{ aspectRatio: box, ...style }}>
+      <img src={src} alt={alt} loading="lazy" style={r ? { aspectRatio: r, [side]: 'calc(100% - 16px)', background: '#fff' } : { width: 'calc(100% - 16px)', height: 'calc(100% - 16px)' }} />
+    </div>
+  );
+}
 // Picture that zooms in under the mouse (desktop) or on tap (phone). Press Enter to zoom with the keyboard.
-export function ZoomImage({ src, alt, maxHeight = 620 }) {
+export function ZoomImage({ src, alt, maxHeight = 620, shape }) {
   const { t } = useLang(); const [z, setZ] = useState(null); // { x, y } in percent while zoomed
   // zoom as far as the picture is sharp: its real size divided by its size on the screen (between 2x and 3.5x)
   const ref = useRef(null); const [scale, setScale] = useState(2);
@@ -107,10 +120,10 @@ export function ZoomImage({ src, alt, maxHeight = 620 }) {
       <div className={'zoomimg' + (z ? ' on' : '')} role="button" tabIndex={0} aria-pressed={!!z} aria-label={t('تكبير الرسمة')}
         onPointerEnter={onMove} onPointerMove={onMove} onPointerLeave={(e) => e.pointerType === 'mouse' && setZ(null)} onClick={(e) => { if (e.nativeEvent.pointerType !== 'mouse') setZ((cur) => (cur ? null : at(e))); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZ((cur) => (cur ? null : { x: 50, y: 50 })); } else if (e.key === 'Escape') setZ(null); }} onBlur={() => setZ(null)}>
-        <img ref={ref} onLoad={measure} className="art-img" src={src} alt={alt} draggable="false" style={{ maxHeight, objectFit: 'contain', background: '#fff', transform: z ? `scale(${scale})` : 'none', transformOrigin: z ? `${z.x}% ${z.y}%` : '50% 50%' }} />
+        <img ref={ref} onLoad={measure} className="art-img" src={src} alt={alt} draggable="false" style={{ maxHeight, aspectRatio: shape || undefined, objectFit: 'contain', background: '#fff', transform: z ? `scale(${scale})` : 'none', transformOrigin: z ? `${z.x}% ${z.y}%` : '50% 50%' }} />
       </div>
-      <div className="small muted hint-hover" style={{ fontWeight: 700, marginTop: 8, textAlign: 'center' }}>{t('مرّري الماوس على الرسمة لتكبيرها')}</div>
-      <div className="small muted hint-touch" style={{ fontWeight: 700, marginTop: 8, textAlign: 'center' }}>{t('اضغطي على الرسمة لتكبيرها')}</div>
+      <div className="small muted hint-hover" style={{ fontWeight: 700, marginTop: 8, textAlign: 'center' }}>{t('مرّر الماوس على الرسمة لتكبيرها')}</div>
+      <div className="small muted hint-touch" style={{ fontWeight: 700, marginTop: 8, textAlign: 'center' }}>{t('اضغط على الرسمة لتكبيرها')}</div>
     </div>
   );
 }

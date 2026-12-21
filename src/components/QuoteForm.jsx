@@ -14,9 +14,9 @@ export default function QuoteForm({ type, title, typeLabel, options, descPlaceho
   const go = (e) => {
     e.preventDefault();
     const er = {};
-    if (!f.name.trim()) er.name = t('اكتبي اسمك');
+    if (!f.name.trim()) er.name = t('اكتب اسمك');
     const mail = f.contact.includes('@'); const contact = mail ? f.contact.trim() : normalizePhone(f.cc, f.contact);
-    if (!contact || (mail && !/^\S+@\S+\.\S+$/.test(contact))) er.contact = t('اكتبي رقم الواتساب أو البريد');
+    if (!contact || (mail && !/^\S+@\S+\.\S+$/.test(contact))) er.contact = t('اكتب رقم الواتساب أو البريد');
     setErr(er); if (Object.keys(er).length) return;
     submit({ customer: { name: f.name.trim(), contact }, data: { kind: f.kind, deadline: f.deadline, description: f.desc }, images: imgs });
   };
@@ -32,8 +32,8 @@ export default function QuoteForm({ type, title, typeLabel, options, descPlaceho
         <Field label={files ? t('وصف الفكرة') : t('وصف المشروع')} full><textarea className="in" value={f.desc} onChange={set('desc')} placeholder={descPlaceholder} /></Field>
         {files && <ImageDrop label={filesLabel} hint={filesHint} value={imgs} onChange={setImgs} max={5} />}
         <div className="full row">
-          <button className="btn pink" type="submit" disabled={st.busy}><Icon n="check" s={18} />{t('أرسلي الطلب')}</button>
-          {st.error && <span className="err" role="alert">{t('حدث خطأ. جرّبي مرة أخرى.')}</span>}
+          <button className="btn pink" type="submit" disabled={st.busy}><Icon n="check" s={18} />{t('أرسل الطلب')}</button>
+          {st.error && <span className="err" role="alert">{t('حدث خطأ. جرّب مرة أخرى.')}</span>}
         </div>
       </div>
     </form>

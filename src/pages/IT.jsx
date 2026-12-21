@@ -6,7 +6,7 @@ import { Hero } from '../components/ui.jsx';
 const TICKETS = [
   ['#001', 'هندسة الحاسوب · جامعة النجاح', '2019 – 2024', 'المشكلة: أريد أن أفهم كيف تعمل الحواسيب من الداخل. الحل: خمس سنوات ومشروع تخرج اسمه Marham.', 'محلولة', 'done', 'sky'],
   ['#002', 'دورة Full Stack · Knowledge Academy', '2022 – 2023', 'المشكلة: الموقع يعمل عندي أنا فقط. الحل: تعلّمت كيف يُنشر الموقع للجميع.', 'محلولة', 'done', 'pink'],
-  ['#003', 'مساعدة مدرّب · zaina course', 'أبريل 2022 – أبريل 2024', 'الطلاب يسألون وأنا أجيب. (الجواب في الغالب: جرّبي إعادة التشغيل.)', 'محلولة', 'done', 'yellow'],
+  ['#003', 'مساعدة مدرّب · zaina course', 'أبريل 2022 – أبريل 2024', 'الطلاب يسألون وأنا أجيب. (الجواب في الغالب: جرّب إعادة التشغيل.)', 'محلولة', 'done', 'yellow'],
   ['#004', 'متدرّبة · MaxFlow', 'أغسطس – نوفمبر 2024', 'وحدة الخدمة والإصلاح في ERPNext.', 'محلولة بتميّز', 'done', 'green'],
   ['#005', 'مطوّرة Full Stack · MaxFlow', 'نوفمبر 2024 – الآن', 'تطبيقات Flutter، تطبيق مخزون ومتجر إلكتروني، تكامل Google Wallet، وقيادة فريق ERP صغير.', 'جارية', 'open', 'pink'],
 ];
@@ -47,7 +47,7 @@ export default function IT() {
       </section>
       <section className="sec paper card" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center', background: 'linear-gradient(#FFF1C9,#FFE189)' }}>
         <div style={{ flex: 1, minWidth: 220 }}><b style={{ fontFamily: 'var(--display)', fontSize: 28 }}>{t('عندك مشروع؟')}</b><div style={{ fontWeight: 700 }}>{t('مواقع صغيرة ومتوسطة وتطبيقات. نتفق على السعر حسب المشروع.')}</div></div>
-        <div className="row"><L className="btn yellow" to="/tech"><Icon n="code" s={18} />{t('مشاريعي')}</L><L className="btn pink" to="/tech#quote"><Icon n="check" s={18} />{t('اطلبي عرض سعر')}</L></div>
+        <div className="row"><L className="btn yellow" to="/tech"><Icon n="code" s={18} />{t('مشاريعي')}</L><L className="btn pink" to="/tech#quote"><Icon n="check" s={18} />{t('اطلب عرض سعر')}</L></div>
       </section>
     </main>
   );

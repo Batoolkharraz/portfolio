@@ -25,6 +25,17 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
+  // the open menu covers the page: Esc closes it, the page behind does not scroll, and widening the window closes it
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    const wide = () => { const b = document.querySelector('.menubtn'); if (b && !b.offsetParent) setOpen(false); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', esc); window.addEventListener('resize', wide);
+    document.querySelector('.drawer-x')?.focus();
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', esc); window.removeEventListener('resize', wide); };
+  }, [open]);
   return (
     <header className="hdr">
       <div className="hdr-in paper">
@@ -39,7 +50,9 @@ export function Header() {
           <button className="menubtn" aria-expanded={open} aria-label={t('القائمة')} onClick={() => setOpen(!open)}><Icon n={open ? 'x' : 'menu'} /></button>
         </div>
       </div>
-      <nav className={'drawer paper' + (open ? ' open' : '')} aria-label={t('القائمة الرئيسية')}>
+      {open && <div className="scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
+      <nav className={'drawer paper' + (open ? ' open' : '')} aria-label={t('القائمة الرئيسية')} onClick={(e) => e.target.closest('a') && setOpen(false)}>
+        <button type="button" className="btn icon drawer-x" aria-label={t('إغلاق')} onClick={() => setOpen(false)}><Icon n="x" /></button>
         {NAV.map(([ar, to, ic]) => <Item key={to} to={to} icon={ic} end={to === '/'}>{t(ar)}</Item>)}
         <Item to="/drawings" icon="image">{t('رسوماتي')}</Item><Item to="/it" icon="list">{t('خبرتي في الـ IT')}</Item>
       </nav>
@@ -54,7 +67,7 @@ export function Footer() {
   return (
     <footer className="ftr">
       <div className="ftr-in paper">
-        <div className="ttl">{t('تواصلي معي')}</div>
+        <div className="ttl">{t('تواصل معي')}</div>
         {wa ? <a className="it" href={wa}><Icon n="chat" />{t('واتساب')}</a> : <span className="it"><Icon n="chat" />{t('واتساب [رقمك]')}</span>}
         {s.email ? <a className="it" href={`mailto:${s.email}`}><Icon n="mail" />{s.email}</a> : <span className="it"><Icon n="mail" />[your@email]</span>}
         <a className="it" href={`https://www.instagram.com/${s.instagram || 'batool.kharraz'}/`} target="_blank" rel="noreferrer"><Icon n="link" />@{s.instagram || 'batool.kharraz'}</a>

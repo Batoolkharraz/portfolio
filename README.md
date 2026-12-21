@@ -74,7 +74,7 @@ Privacy: do not put your home address or birth date on the site. The CV referenc
 | `src/admin` | The dashboard: overview, drawings, stories editor, orders, requests, prices, content and settings |
 | `src/data` | `demo.js` (browser demo), `firebase.js` (real data), `seed.js` (default content), `cloudinary.js` (images) |
 | `src/room` | The home-page room (HTML taken from the design) |
-| `src/i18n` | English texts. The Arabic text itself is the key, for example `t('اطلبي الآن')`. English comes from `en.json` and `extra.json` |
+| `src/i18n` | English texts. The Arabic text itself is the key, for example `t('اطلب الآن')`. English comes from `en.json` and `extra.json` |
 
 - **Orders**: a customer gets a code like `BK-123456`. The page `/order/done/<code>` shows the progress. Only the status and the date are public. Names and phone numbers are visible only to you.
 - **Languages**: every dashboard text field has an Arabic and an English box. If one is empty the other is used.

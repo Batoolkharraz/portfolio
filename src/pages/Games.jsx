@@ -25,7 +25,7 @@ export default function Games() {
   const list = (data || []).filter((g) => g.visible !== false);
   return (
     <main className="wrap">
-      <Hero title={t('ألعابي')} text={t('ألعاب صنعتُها بنفسي. اضغطي على أي لعبة لتلعبيها.')} color="#FFD76A"
+      <Hero title={t('ألعابي')} text={t('ألعاب صنعتُها بنفسي. اضغط على أي لعبة لتلعبها.')} color="#FFD76A"
         art={<svg width="200" height="130" viewBox="0 0 200 130"><path d="M40 40 Q100 10 160 40 Q190 60 176 100 Q168 118 150 100 L136 84 H64 L50 100 Q32 118 24 100 Q10 60 40 40z" fill="#3A4570" stroke="#1F2842" strokeWidth="4" /><circle cx="140" cy="54" r="8" fill="#F4A3B5" /><circle cx="158" cy="66" r="8" fill="#FFD76A" /><circle cx="122" cy="66" r="8" fill="#A9C4F0" /><circle cx="140" cy="78" r="8" fill="#BFE8B8" /><path d="M56 54h22M67 43v22" stroke="#fff" strokeWidth="6" strokeLinecap="round" /></svg>} />
       <div className="grid g2 sec" style={{ marginTop: 24 }}>
         {list.map((g) => (
@@ -36,7 +36,7 @@ export default function Games() {
               <div style={{ fontWeight: 700 }}>{tx(g.desc)}</div>
               <div className="row" style={{ gap: 8 }}>{g.genre && <span className="pill yellow">{g.genre}</span>}{g.platform && <span className="pill sky">{g.platform}</span>}{g.engine && <span className="pill green">{g.engine}</span>}</div>
               <div className="row">
-                {g.url ? <a className="btn pink" href={g.url} target="_blank" rel="noreferrer"><Icon n="game" s={18} />{t('العبي الآن')}</a> : <span className="btn pink" aria-disabled="true" style={{ opacity: .6 }}><Icon n="game" s={18} />{t('العبي الآن')}</span>}
+                {g.url ? <a className="btn pink" href={g.url} target="_blank" rel="noreferrer"><Icon n="game" s={18} />{t('العب الآن')}</a> : <span className="btn pink" aria-disabled="true" style={{ opacity: .6 }}><Icon n="game" s={18} />{t('العب الآن')}</span>}
                 {g.shots && <a className="btn" href={g.shots} target="_blank" rel="noreferrer"><Icon n="image" s={18} />{t('لقطات من اللعبة')}</a>}
               </div>
             </div>
