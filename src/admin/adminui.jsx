@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLang, money } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
-import { uploadImage, img } from '../data/cloudinary.js';
+import { uploadImage, img, hasCloud } from '../data/cloudinary.js';
 import { getStore } from '../data/index.js';
 import { useData } from '../hooks.jsx';
 
@@ -31,9 +31,9 @@ export function Toggle({ label, checked, onChange }) {
   return <label className="row" style={{ gap: 10, fontWeight: 700, flexWrap: 'nowrap' }}><input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} style={{ width: 22, height: 22 }} />{label}</label>;
 }
 // Upload one image (Cloudinary or demo data URL)
-export function ImageField({ value, onChange, label, w = 120, h = 120, fit = 'cover' }) {
+export function ImageField({ value, onChange, label, w = 120, h = 120, fit = 'cover', opts }) {
   const { T } = useLang(); const ref = useRef(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
-  const pick = async (f) => { if (!f) return; setBusy(true); setErr(''); try { onChange(await uploadImage(f, 'admin')); } catch { setErr(T('تعذّر الرفع', 'Upload failed')); } setBusy(false); };
+  const pick = async (f) => { if (!f) return; setBusy(true); setErr(''); try { onChange(await uploadImage(f, 'admin', opts)); } catch { setErr(T('تعذّر الرفع', 'Upload failed')); } setBusy(false); };
   return (
     <div className="stack" style={{ gap: 6 }}>
       {label && <b>{label}</b>}
@@ -44,6 +44,34 @@ export function ImageField({ value, onChange, label, w = 120, h = 120, fit = 'co
       </div>
       {err && <span className="err" role="alert">{err}</span>}
       {value && <button type="button" className="btn sm" onClick={() => onChange('')}><Icon n="trash" s={14} />{T('إزالة', 'Remove')}</button>}
+    </div>
+  );
+}
+// Upload several pictures at once, reorder by removing and adding
+export function GalleryField({ value = [], onChange, label, max = 8, onBusy = () => {} }) {
+  const { T } = useLang(); const ref = useRef(null); const [busy, setBusy] = useState(''); const [err, setErr] = useState('');
+  const add = async (files) => {
+    const picked = [...files].filter((f) => f.type.startsWith('image/')); const list = picked.slice(0, max - value.length); const out = [];
+    setErr(picked.length > list.length ? T(`الحد الأقصى ${max} صور`, `Up to ${max} pictures`) : '');
+    onBusy(true);
+    for (const [i, f] of list.entries()) {
+      setBusy(T(`جارٍ الرفع ${i + 1} / ${list.length}`, `Uploading ${i + 1} / ${list.length}`));
+      // without Cloudinary all pictures share one 1 MB database entry, so each is kept small
+      try { out.push(await uploadImage(f, 'admin', hasCloud ? {} : { max: 1400, budget: 90000 })); } catch { setErr(T('تعذّر الرفع', 'Upload failed')); }
+    }
+    setBusy(''); onBusy(false); if (out.length) onChange((cur) => [...(cur || []), ...out].slice(0, max));
+  };
+  return (
+    <div className="field full" role="group" aria-label={label}><span>{label}</span>
+      <div className="row" style={{ gap: 10 }}>
+        {value.map((u, i) => (
+          <div key={i} className="stack" style={{ gap: 4 }}><img src={img(u, 120)} alt="" style={{ width: 90, height: 70, objectFit: 'cover', borderRadius: 8, border: '2px solid rgba(38,50,79,.5)' }} />
+            <button type="button" className="btn sm" aria-label={T(`إزالة الصورة ${i + 1}`, `Remove picture ${i + 1}`)} onClick={() => onChange((cur) => cur.filter((_, j) => j !== i))}><Icon n="trash" s={14} flip={false} /></button></div>
+        ))}
+        {value.length < max && <button type="button" className="btn sm" disabled={!!busy} onClick={() => ref.current.click()}><Icon n="upload" s={16} flip={false} />{busy || T('إضافة صور', 'Add pictures')}</button>}
+      </div>
+      <input ref={ref} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+      {err && <span className="err" role="alert">{err}</span>}
     </div>
   );
 }

@@ -174,3 +174,17 @@ textarea.in{min-height:100px;resize:vertical}
 .about-sub{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:#3c4a6b}
 .about-card .pill{font-size:15px;padding:6px 14px}
 @media (max-width:700px){.about-card{width:100%}.about-photo img{max-height:380px}}
+
+/* project cards and their viewer */
+.pm-thumb{display:block;position:relative;width:100%;padding:0;margin:0;border:2px solid rgba(38,50,79,.8);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;font:inherit;color:inherit;transition:transform .15s}
+.pm-thumb:hover{transform:translateY(-3px)}
+.pm-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.pm-thumb .ph{width:100%;height:100%;min-height:0;border:0;border-radius:0}
+.pm-count{position:absolute;bottom:8px;inset-inline-end:8px;display:inline-flex;gap:4px;align-items:center}
+.pm-back{position:fixed;inset:0;z-index:100;background:rgba(22,29,51,.88);display:flex;overflow:auto;padding:16px}
+.pm-box{margin:auto;width:min(900px,100%);padding:18px;display:flex;flex-direction:column;gap:12px}
+.pm-img{display:block;width:100%;max-height:65vh;object-fit:contain;background:#fff;border-radius:12px}
+.pm-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px}
+.pm-thumbs button{flex:none;width:72px;height:56px;padding:0;border:3px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:#fff}
+.pm-thumbs button[aria-current="true"]{border-color:#F29AB0}
+.pm-thumbs img{width:100%;height:100%;object-fit:cover}

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useLang } from '../i18n.jsx';
 import Icon from '../components/Icon.jsx';
 import { Hero, Heading } from '../components/ui.jsx';
 import QuoteForm from '../components/QuoteForm.jsx';
 import { useData } from '../hooks.jsx';
-import { img } from '../data/cloudinary.js';
+import { ProjectModal, Thumb } from '../components/Projects.jsx';
+import { isTech } from '../data/projects.js';
 
 const SERVICES = [['star', 'شعارات وهوية', 'شعار وألوان وخطوط لمشروعك.', 'green'], ['layers', 'تصاميم للملابس', 'هودي وتيشيرت وطباعة.', 'sky'],
   ['brush', 'رسم مخصص داخل التصميم', 'شخصيات وإطارات مرسومة باليد.', 'pink']];
@@ -12,7 +14,8 @@ const BG = { pink: '#FAB6C6', yellow: '#FFE189', green: '#BFE8B8', sky: '#A9C4F0
 export default function GraphicDesign() {
   const { t, tx } = useLang();
   const works = useData((st) => st.works.list(), []);
-  const list = (works.data || []).filter((w) => w.visible !== false);
+  const list = (works.data || []).filter((w) => w.visible !== false && !isTech(w));
+  const [open, setOpen] = useState(null);
   return (
     <main className="wrap">
       <Hero title={t('تصميم جرافيك')} text={t('دعوات وبوسترات وهويات وتصاميم للملابس، وفيها رسوماتي الخاصة. أخبرني بفكرتك، وأعطيك عرض سعر.')}
@@ -26,11 +29,13 @@ export default function GraphicDesign() {
         <div className="grid g3" style={{ marginTop: 16 }}>
           {list.map((w) => (
             <figure key={w.id} style={{ margin: 0 }}>
-              {w.image ? <img className="art-img" src={img(w.image, 700)} alt={tx(w.title)} loading="lazy" style={{ aspectRatio: '4/3' }} /> : <div className="ph" style={{ aspectRatio: '4/3' }} aria-hidden="true" />}
+              <Thumb work={w} onOpen={() => setOpen(w)} />
               <figcaption style={{ fontWeight: 800, marginTop: 6 }}>{tx(w.title)}</figcaption>
             </figure>
           ))}
-        </div></section>
+        </div>
+        {open && <ProjectModal work={open} onClose={() => setOpen(null)} />}
+      </section>
       <section id="quote" className="sec">
         <QuoteForm type="design" flag="acceptingDesign" title={t('اطلب عرض سعر')} typeLabel={t('نوع المشروع')}
           options={['دعوة أو بطاقة', 'بوستر أو بانر', 'شعار وهوية', 'تصميم للملابس', 'شيء آخر']} descPlaceholder={t('اكتب ما تريد، والألوان والمقاسات إن عرفت')}
